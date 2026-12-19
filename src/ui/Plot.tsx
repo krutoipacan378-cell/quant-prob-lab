@@ -17,7 +17,7 @@ export type PlotSpec = {
   fmtX?: (v: number) => string; fmtY?: (v: number) => string
   draw: (p: Pen) => void
   /** Что показать под курсором: x в единицах графика. */
-  tip?: (x: number) => { x: number; text: string } | null
+  tip?: (x: number) => { x: number; y?: number; text: string } | null
 }
 
 export const num = (v: number) => String(+v.toFixed(3))
@@ -57,7 +57,8 @@ export function Plot({ spec, label }: { spec: PlotSpec; label: string }) {
     })
     const el = tip.current!, t = hover.current === null ? null : s.tip?.(s.x[0] + ((hover.current - x0) / (x1 - x0)) * (s.x[1] - s.x[0]))
     el.hidden = !t
-    if (t) { el.textContent = t.text; el.style.transform = `translate(${Math.min(Math.max(X(t.x) - el.offsetWidth / 2, 0), w - el.offsetWidth)}px, 0)` }
+    if (t?.y !== undefined) { g.beginPath(); g.arc(X(t.x), Y(t.y), 7, 0, 7); g.lineWidth = 2; g.strokeStyle = css.getPropertyValue('--text'); g.stroke() }
+    if (t) { el.textContent = t.text; el.style.transform = `translate(${Math.min(Math.max(X(t.x) - el.offsetWidth / 2, 0), w - el.offsetWidth)}px, calc(-100% - 2px))` }
   }
   useEffect(paint)
   useEffect(() => {

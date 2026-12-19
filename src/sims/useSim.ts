@@ -19,11 +19,11 @@ export function useSim<T>(sim: string, params: SimParams) {
     w.onmessage = (e: MessageEvent<SimReply>) => {
       const m = e.data
       if ('error' in m) { stop(); return set({ data: null, runs: 0, running: false, error: m.error }) }
-      if (m.done || !still()) set({ data: m.data as T, runs: m.runs, running: !m.done })
+      set({ data: m.data as T, runs: m.runs, running: !m.done })
       if (m.done) stop()
     }
     w.onerror = () => { stop(); set({ data: null, runs: 0, running: false, error: 'не запустилась' }) }
-    w.postMessage({ sim, params, runs, seed: Math.floor(Math.random() * 2 ** 31) })
+    w.postMessage({ sim, params, runs, seed: Math.floor(Math.random() * 2 ** 31), instant: still() })
   }
   return { ...state, start, reset }
 }

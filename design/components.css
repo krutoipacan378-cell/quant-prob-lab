@@ -200,7 +200,7 @@ a { color: var(--accent); text-underline-offset: 0.18em; }
 .fx__example p + * { margin-top: var(--sp-2); color: var(--text); }
 .fx .katex { padding-block: 2px; }
 /* Формула шире экрана: край тает, подсказывая прокрутку. Атрибут ставит JS. */
-.fx [data-overflow="true"] { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+.fx [data-overflow="true"], .problem .katex-display[data-overflow="true"] { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
 .katex-display { margin: 0 !important; text-align: left !important; }
 .katex-display > .katex { text-align: left !important; white-space: nowrap; }
 .katex { font-size: 1.12em; line-height: 1.2; }
@@ -219,7 +219,7 @@ a { color: var(--accent); text-underline-offset: 0.18em; }
 }
 
 /* ---------- Задача ---------- */
-.problem { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-width: 720px; margin: 0 auto; }
+.problem { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; max-width: 720px; margin: 0 auto; }
 .problem__top { display: flex; align-items: center; gap: var(--sp-2); min-height: 52px; padding: 0 var(--sp-4) 0 var(--sp-1); }
 .problem__count { margin-left: auto; font-size: var(--fs-sm); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .problem__top .balls { flex-wrap: nowrap; }
@@ -230,7 +230,7 @@ a { color: var(--accent); text-underline-offset: 0.18em; }
 .problem__text { font: var(--fw-regular) var(--fs-read) / 1.5 var(--font-read); text-wrap: pretty; overflow-x: auto; overflow-y: hidden; }
 .problem__text p + p { margin-top: var(--sp-2); }
 .problem__term { margin-top: var(--sp-2); }
-.problem__dock { padding: var(--sp-2) var(--sp-3) calc(var(--sp-3) + env(safe-area-inset-bottom)); display: grid; gap: var(--sp-2); }
+.problem__dock { padding: var(--sp-2) var(--sp-3) calc(var(--sp-3) + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
 .problem__help { display: flex; justify-content: space-between; margin: 0 calc(var(--sp-2) * -1); }
 /* Босс: лист перевёрнутой темы (класс .invert), на десктопе условие крупнее */
 .problem__boss { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); font: 600 var(--fs-lg) / 1.2 var(--font-read); }
@@ -306,7 +306,7 @@ a { color: var(--accent); text-underline-offset: 0.18em; }
 .feedback { --c: var(--text); --bgc: var(--raised); display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); padding: var(--sp-4); border-radius: var(--r-block); background: var(--bgc); color: var(--text); }
 .feedback > .icon { width: 24px; height: 24px; color: var(--c); stroke-width: 2.4; }
 .feedback__title { color: var(--c); font-weight: 600; align-self: center; }
-.feedback__body { grid-column: 2; font: var(--fw-regular) 1.0625rem / 1.5 var(--font-read); display: grid; gap: var(--sp-2); min-width: 0; }
+.feedback__body { grid-column: 2; font: var(--fw-regular) 1.0625rem / 1.5 var(--font-read); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); min-width: 0; }
 .feedback__body .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 2px; }
 .feedback[data-kind="correct"] { --c: var(--correct); --bgc: var(--correct-soft); }
 .feedback[data-kind="wrong"] { --c: var(--wrong); --bgc: var(--wrong-soft); }
@@ -325,7 +325,13 @@ a { color: var(--accent); text-underline-offset: 0.18em; }
 .sim__axis { color: var(--text-3); font-size: var(--fs-xs); }
 .sim__panel { display: grid; gap: var(--sp-4); align-content: start; }
 .sim__buttons { display: flex; gap: var(--sp-2); }
-.sim__panel .sim__buttons { order: -1; } /* на телефоне «Запустить» сразу под графиком */
+/* На телефоне «Запустить» стоит над графиком: иначе кнопка прячется под навигацией */
+@media (max-width: 899px) {
+  .sim__panel { display: contents; }
+  .sim__panel .sim__buttons { order: 1; }
+  .sim__stage { order: 2; }
+  .sim__panel > * { order: 3; }
+}
 .sim__buttons .btn--primary { flex: 1; }
 @media (min-width: 900px) {
   .sim { grid-template-columns: minmax(0, 1fr) 300px; gap: var(--sp-5) var(--sp-6); }
@@ -341,7 +347,7 @@ a { color: var(--accent); text-underline-offset: 0.18em; }
 .compare dd { font-size: var(--fs-xl); font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .compare > div:nth-child(n + 3) dd { font-size: var(--fs-lg); }
 .compare__key { flex: none; width: 20px; height: 3px; border-radius: 2px; background: var(--chart-theory); }
-.compare__key--exp { height: 10px; width: 20px; border-radius: 0; background: var(--chart-exp); clip-path: polygon(0 75%, 25% 10%, 45% 70%, 70% 25%, 100% 45%, 100% 75%, 70% 55%, 45% 100%, 25% 42%, 0 100%); }
+.compare__key--exp { height: 12px; width: 12px; border-radius: 3px; background: var(--chart-exp); }
 @media (min-width: 900px) { .compare { grid-template-columns: repeat(4, auto); justify-content: start; gap: var(--sp-7); } .compare > div:nth-child(n + 3) dd { font-size: var(--fs-xl); font-weight: var(--fw-regular); } }
 
 /* Ползунок */

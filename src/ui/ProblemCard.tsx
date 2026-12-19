@@ -7,6 +7,7 @@ import { emptyDraft, qualityOf, type Draft, type Quality } from '../engine/progr
 import type { Problem } from '../engine/types.ts'
 import { Icon, type IconName } from './kit.tsx'
 import { Rich, Tex } from './Rich.tsx'
+import { useOverflow } from './useOverflow.ts'
 
 type KeyDef = { k: ReactNode; v: string; name?: string; c: string }
 const T = (t: string) => <Tex t={t} />
@@ -59,13 +60,22 @@ export function ProblemCard({ problem, variant = 0, draft: saved, onDraft, onDon
   const done = useRef(false)
   const input = useRef<HTMLInputElement>(null)
   const goBtn = useRef<HTMLButtonElement>(null)
-  const scroll = useRef<HTMLDivElement>(null)
+  const lastWrong = useRef('')
+  const scroll = useOverflow<HTMLDivElement>('.katex-display', fb)
 
   const save = (d: Draft) => { setDraftState(d); onDraft?.(d) }
   const finished = fb?.kind === 'correct' || fb?.kind === 'solution'
   const view = useMemo(() => preview(draft.input, q.vars), [draft.input, q.vars])
 
-  useEffect(() => { if (!touch()) input.current?.focus() }, [])
+  useEffect(() => {
+    if (!touch()) input.current?.focus()
+    // условие не помещается над клавиатурой: сначала дать его прочитать
+    const s = scroll.current!
+    if (touch() && s.scrollHeight > s.clientHeight + 4) setKeys(false)
+  }, []) // eslint-disable-line
+  // тень снизу, пока есть что прокрутить
+  const more = () => { const s = scroll.current; if (s) s.dataset.more = String(s.scrollHeight - s.clientHeight - s.scrollTop > 4) }
+  useEffect(() => { more(); document.fonts.ready.then(more) })
   useEffect(() => {
     if (!auto) return
     const t = setTimeout(onNext, NEXT_MS)
@@ -103,14 +113,17 @@ export function ProblemCard({ problem, variant = 0, draft: saved, onDraft, onDon
     }
     const g = grade(draft.input, q)
     if (g.status === 'empty' || g.status === 'unreadable') return
+    if (g.status === 'wrong' && lastWrong.current === draft.input.trim()) return // тот же ответ: попытка не тратится
     if (g.status === 'coarse') return setFb({ kind: 'rough', message: g.message })
     if (g.status === 'right') return finishWith(draft, { kind: 'correct' })
+    lastWrong.current = draft.input.trim()
     setFb({ kind: 'wrong', why: g.why, hint: hintAt(draft.hints) })
     setKeys(false)
     save({ ...draft, wrongs: draft.wrongs + 1, hints: Math.min(draft.hints + 1, q.hints.length) })
   }
   const hint = () => {
     setFb({ kind: 'hint', hint: hintAt(draft.hints) }); setKeys(false)
+    if (!touch()) input.current?.focus()
     save({ ...draft, hints: Math.min(draft.hints + 1, q.hints.length) })
   }
   const solution = () => {
@@ -129,7 +142,7 @@ export function ProblemCard({ problem, variant = 0, draft: saved, onDraft, onDon
         <a className="btn btn--icon" href={exit} aria-label="Выйти"><Icon n="close" /></a>
         {top}
       </header>
-      <div className="problem__scroll" ref={scroll}>
+      <div className="problem__scroll" ref={scroll} onScroll={more}>
         <section className={`problem__sheet${q.boss ? ' invert' : ''}`}>
           <h1 className="sr-only">{head}: {q.title}</h1>
           {q.boss && <div className="problem__boss"><i className="ball ball--boss" data-r="clean" aria-hidden="true" />{head}</div>}
@@ -159,7 +172,7 @@ export function ProblemCard({ problem, variant = 0, draft: saved, onDraft, onDon
           <div className="problem__help">
             {fb?.kind !== 'correct' && <button type="button" className="btn btn--quiet" disabled={!hintsLeft && (fb?.kind === 'hint' || fb?.kind === 'wrong')} onClick={hint}>
               {draft.hints && hintsLeft ? 'Ещё подсказка' : 'Подсказка'}</button>}
-            <button type="button" className="btn btn--quiet" onClick={solution}>Покажи решение</button>
+            <button type="button" className="btn btn--quiet problem__solve" onClick={solution}>Покажи решение</button>
           </div>
         )}
         {fb?.kind !== 'solution' && (

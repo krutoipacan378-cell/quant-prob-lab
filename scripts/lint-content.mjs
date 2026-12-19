@@ -28,7 +28,8 @@ for (const m of loadModules()) {
     const id = `${m.id}-notes-${i + 1}.${j + 1}`
     if ('rule' in b) return prose(id, b.rule)
     tex(id, b.formula)
-    if (!b.example) err(id, 'у формулы нет численного примера'); else prose(id, b.example)
+    if (!b.example) err(id, 'у формулы нет численного примера'); else tex(id, b.example)
+    if (b.lead) prose(id, b.lead)
     if (!b.check) err(id, 'у примера нет проверки')
   }))
   const ids = new Set()

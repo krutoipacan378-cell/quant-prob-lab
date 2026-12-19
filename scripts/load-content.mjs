@@ -36,5 +36,5 @@ export const fingerprint = (p) =>
   createHash('sha256').update(JSON.stringify([p.text, p.params, p.variants, p.answer, p.vars, p.range, p.wrong?.map((w) => w.value)])).digest('hex').slice(0, 16)
 
 export const noteChecks = (m) => m.notes.sections.flatMap((s, i) => s.blocks.flatMap((b, j) =>
-  'formula' in b ? [b.check].flat().map((expr) => ({ id: `${m.id}-notes-${i + 1}.${j + 1}`, expr: expr ?? null, formula: b.formula, example: b.example })) : []))
-export const notePrint = (c) => createHash('sha256').update(JSON.stringify([c.formula, c.example, c.expr])).digest('hex').slice(0, 16)
+  'formula' in b ? [b.check].flat().map((expr) => ({ id: `${m.id}-notes-${i + 1}.${j + 1}`, expr: expr ?? null, formula: b.formula, lead: b.lead, example: b.example })) : []))
+export const notePrint = (c) => createHash('sha256').update(JSON.stringify([c.formula, c.lead, c.example, c.expr])).digest('hex').slice(0, 16)

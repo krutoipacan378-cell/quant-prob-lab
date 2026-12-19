@@ -19,7 +19,7 @@ export function fill(text: string, env: Params): string {
     }
     const v = calc(e, env)
     return mode === '~' ? approx(v.x) : valToTeX(v)
-  })
+  }).replace(/\^\{ ?1 ?\}/g, '') // x в первой степени пишется без показателя
 }
 
 export function instantiate(p: Problem, variant = 0): Instance {

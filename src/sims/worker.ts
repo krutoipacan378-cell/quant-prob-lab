@@ -6,10 +6,11 @@ const files = import.meta.glob<{ sims: Record<string, SimFactory> }>('./*.comput
 const post = (m: SimReply) => self.postMessage(m)
 
 self.onmessage = async (e: MessageEvent<SimRequest>) => {
-  const { sim, params, runs, seed } = e.data
+  const { sim, params, runs, seed, instant } = e.data
   try {
     const mod = await files[`./${sim.split('/')[0]}.compute.ts`]()
     const run = mod.sims[sim.split('/')[1]](params, makeRng(seed))
+    if (instant) { run.step(runs); return post({ runs, done: true, data: run.snapshot() }) }
     let done = 0
     let chunk = 1
     const tick = () => {

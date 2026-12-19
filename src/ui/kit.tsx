@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import { problemsOf } from '../content/modules.ts'
 import { mastery, type Progress, type ProblemRecord } from '../engine/progress.ts'
 
@@ -78,13 +78,13 @@ export function Seg<T extends string | number>({ value, options, onChange, label
 export function Slider({ label, value, min, max, step, onChange, show }: {
   label: ReactNode; value: number; min: number; max: number; step: number; onChange: (v: number) => void; show?: (v: number) => string
 }) {
-  const text = show ? show(value) : String(value)
+  const text = show ? show(value) : String(value), id = useId()
   return (
-    <label className="slider">
-      <span className="muted" style={{ fontSize: 'var(--fs-sm)' }}>{label}</span><output>{text}</output>
-      <input type="range" min={min} max={max} step={step} value={value} aria-valuetext={text}
+    <div className="slider">
+      <label htmlFor={id}>{label}</label><output htmlFor={id}>{text}</output>
+      <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={text}
         style={{ ['--v' as string]: `${((value - min) / (max - min)) * 100}%` }} onChange={(e) => onChange(+e.target.value)} />
-    </label>
+    </div>
   )
 }
 

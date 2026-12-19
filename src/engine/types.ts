@@ -25,7 +25,7 @@ export type Problem = {
 
 export type NoteBlock =
   | { rule: string }
-  | { formula: string; example: string; check: string | string[]; name?: string }
+  | { formula: string; lead?: string; example: string; check: string | string[]; name?: string }
 export type NoteSection = { title: string; en: string; topic: string; blocks: NoteBlock[] }
 export type Notes = { title: string; en: string; sections: NoteSection[] }
 

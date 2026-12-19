@@ -2,9 +2,10 @@ import { useRef, useState } from 'react'
 import { MODULES, problemsOf, READY, topicsOf } from '../content/modules.ts'
 import { addDays, dayKey, parseProgress, streak, weakTopics } from '../engine/progress.ts'
 import { getProgress, update, useProgress } from '../engine/store.ts'
+import { Inline } from '../ui/Rich.tsx'
 import { Balls, Legend, modulePct, plural, Seg, tasks } from '../ui/kit.tsx'
 
-const MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь']
+const MONTHS = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
 const level = (n = 0) => (n === 0 ? undefined : n < 4 ? 1 : n < 10 ? 2 : 3)
 const month = (d: string) => +d.slice(5, 7) - 1
 
@@ -69,7 +70,7 @@ export function ProgressScreen() {
       <section className="page__section"><h2>Слабые темы</h2>
         {weak.length ? (
           <ul className="rows">{weak.map((w) => (
-            <li key={w.m.id + w.topic}><div className="row__body"><h3 className="row__title">{w.t.title} <span className="term" lang="en">{w.t.en}</span></h3><p className="muted">Модуль {w.m.n}, освоено {Math.round(w.score * 100)}%</p></div><a className="btn" href={`#/m/${w.m.n}/notes/${w.topic}`}>Конспект</a></li>
+            <li key={w.m.id + w.topic}><div className="row__body"><h3 className="row__title"><Inline s={w.t.title} /> <span className="term" lang="en">{w.t.en}</span></h3><p className="muted">Модуль {w.m.n}, освоено {Math.round(w.score * 100)}%</p></div><a className="btn" href={`#/m/${w.m.n}/notes/${w.topic}`}>Конспект</a></li>
           ))}</ul>
         ) : <p className="muted">{total ? 'Слабых тем нет.' : 'Появятся, когда будут решённые задачи.'}</p>}
       </section>

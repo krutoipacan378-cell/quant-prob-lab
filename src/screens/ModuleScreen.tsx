@@ -7,6 +7,7 @@ import type { ModuleContent } from '../engine/types.ts'
 import { go } from '../router.ts'
 import { Balls, Icon, modulePct, Seg } from '../ui/kit.tsx'
 import { ProblemCard } from '../ui/ProblemCard.tsx'
+import { Inline } from '../ui/Rich.tsx'
 import { NotesView } from './NotesView.tsx'
 
 const TABS = [['notes', 'Конспект'], ['sim', 'Симуляция'], ['practice', 'Практика'], ['boss', 'Босс'], ['summary', 'Сводка']]
@@ -38,7 +39,7 @@ function Ready({ m, sub, extra }: { m: ModuleMeta; sub: string; extra?: string }
   const { data, error, retry } = useModule(m.id)
   if (error) return <div className="page"><div className="empty"><p>Модуль не загрузился. Проверь интернет.</p><button className="btn" onClick={retry}>Попробовать ещё раз</button></div></div>
   if (!data) return <div className="page" aria-busy="true" />
-  if (sub === 'practice' || sub === 'boss') return <Practice key={sub} m={m} data={data} boss={sub === 'boss'} start={extra} />
+  if (sub === 'practice' || sub === 'boss') return <Practice key={`${sub}/${extra ?? ''}`} m={m} data={data} boss={sub === 'boss'} start={extra} />
   const Sim = SIMS[m.id]
   return (
     <div className="page">
@@ -46,7 +47,7 @@ function Ready({ m, sub, extra }: { m: ModuleMeta; sub: string; extra?: string }
         <div><h1 className="page__title">Модуль {m.n}. {m.title}</h1><p className="term" lang="en">{m.en}</p></div>
         <button className="btn btn--icon only-phone" type="button" onClick={toggleTheme} aria-label="Сменить тему"><Icon n="theme" /></button>
       </header>
-      <nav className="tabs" aria-label="Разделы модуля">
+      <nav className="tabs" aria-label="Разделы модуля" ref={(nav) => { const a = nav?.querySelector<HTMLElement>('[aria-current]'); if (nav && a) nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2 }}>
         {TABS.map(([id, t]) => <a key={id} href={`#/m/${m.n}/${id}`} aria-current={sub === id ? 'page' : undefined}>{t}</a>)}
       </nav>
       {sub === 'sim' ? <Suspense fallback={null}>{Sim && <Sim />}<p style={{ marginTop: 'var(--sp-6)' }}><a className="btn" href={`#/m/${m.n}/practice`}>К практике</a></p></Suspense>
@@ -132,7 +133,7 @@ function Summary({ m }: { m: ModuleMeta }) {
               <li key={q.id}>
                 <div className="row__body">
                   <h3 className="row__title">{q.boss ? 'Босс. ' : `${i + 1}. `}{q.title}</h3>
-                  <p className="muted">{t.title}{r && `, ${how(r)}`}</p>
+                  <p className="muted"><Inline s={t.title} />{r && `, ${how(r)}`}</p>
                 </div>
                 {tab === 'weak' ? <a className="btn" href={`#/m/${m.n}/notes/${q.topic}`}>Конспект</a>
                   : <a className="btn" href={q.boss ? `#/m/${m.n}/boss` : `#/m/${m.n}/practice/${i + 1}`}>{r ? 'Ещё раз' : 'Решать'}</a>}

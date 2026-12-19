@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { approx } from '../engine/expr.ts'
 import { Seg, Slider } from '../ui/kit.tsx'
 import { num, Plot, type PlotSpec } from '../ui/Plot.tsx'
+import { Inline } from '../ui/Rich.tsx'
 import { SimFrame } from '../ui/SimFrame.tsx'
 import { useSim } from './useSim.ts'
 
@@ -31,7 +32,7 @@ function Series() {
     },
     tip: (x) => {
       const k = Math.min(20, Math.max(1, Math.round(x)))
-      return { x: k, text: `Попытка ${k}: теория ${(q ** (k - 1)).toFixed(3)}${sim.data ? `, опыт ${sim.data.reach[k - 1].toFixed(3)}` : ''}` }
+      return { x: k, y: q ** (k - 1), text: `Попытка ${k}: теория ${(q ** (k - 1)).toFixed(3)}${sim.data ? `, опыт ${sim.data.reach[k - 1].toFixed(3)}` : ''}` }
     },
   }), [q, sim.data])
   return (
@@ -40,7 +41,7 @@ function Series() {
       axis="Доля серий, в которых дошло до этой попытки" xAxis="Номер попытки"
       note="До попытки $k + 1$ доходит доля $q^k$. Сложи все столбики и получишь среднее число попыток: $1 + q + q^2 + \dots = \dfrac{1}{1 - q}$."
       plot={<Plot spec={spec} label={`Высота столбиков убывает: каждый составляет ${num(q)} от предыдущего. Среднее по теории ${approx(mean)}${sim.data ? `, в опыте ${approx(sim.data.mean)}` : ''}`} />}>
-      <Slider label="Вероятность неудачи q" value={q} min={0.1} max={0.95} step={0.05} onChange={setQ} show={num} />
+      <Slider label={<Inline s="Вероятность неудачи $q$" />} value={q} min={0.1} max={0.95} step={0.05} onChange={setQ} show={num} />
     </SimFrame>
   )
 }
@@ -61,7 +62,7 @@ function Area() {
       g.globalAlpha = 1
       line(Array.from({ length: 101 }, (_, i): [number, number] => [(b * i) / 100, ((b * i) / 100) ** n]), color('theory'), 2.5)
     },
-    tip: (x) => { const c = Math.min(b, Math.max(0, x)); return { x: c, text: `x = ${c.toFixed(2)}, высота ${(c ** n).toFixed(3)}` } },
+    tip: (x) => { const c = Math.min(b, Math.max(0, x)); return { x: c, y: c ** n, text: `x = ${c.toFixed(2)}, высота ${(c ** n).toFixed(3)}` } },
   }), [n, b, top, sim.data])
   return (
     <SimFrame sim={sim} theory={exact} exp={sim.data?.area ?? null} what="Площадь под графиком"
@@ -69,8 +70,8 @@ function Area() {
       axis="Высота графика" xAxis="x"
       note={`Площадь прямоугольника $${num(b)} \\cdot ${approx(top, 6)} = ${approx(b * top, 6)}$. Умножь её на долю попаданий${sim.data ? ` $${approx(sim.data.share)}$` : ''} и получишь интеграл. На рисунке первые 2500 точек.`}
       plot={<Plot spec={spec} label={`Площадь под графиком от 0 до ${num(b)}: по теории ${approx(exact)}${sim.data ? `, в опыте ${approx(sim.data.area)}` : ''}`} />}>
-      <Slider label="Степень n" value={n} min={1} max={5} step={1} onChange={setN} />
-      <Slider label="Правый конец b" value={b} min={0.5} max={3} step={0.5} onChange={setB} show={num} />
+      <Slider label={<Inline s="Степень $n$" />} value={n} min={1} max={5} step={1} onChange={setN} />
+      <Slider label={<Inline s="Правый конец $b$" />} value={b} min={0.5} max={3} step={0.5} onChange={setB} show={num} />
     </SimFrame>
   )
 }

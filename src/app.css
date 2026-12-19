@@ -12,3 +12,16 @@
 @media (min-width: 900px) { .fx__name { padding-inline: var(--sp-5); } .only-desktop { display: block; } }
 .sim__what { font-weight: 600; margin-bottom: var(--sp-3); }
 .sim__note { font-size: var(--fs-sm); line-height: 1.7; }
+
+/* Правки после ревью этапа 1 */
+.problem__solve { margin-left: auto; }
+.problem__scroll[data-more="true"] { mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent); }
+.rich p:has(.katex), .rule:has(.katex), .feedback__body p:has(.katex) { line-height: 1.75; }
+.toc { display: flex; flex-wrap: wrap; gap: 0 var(--sp-4); margin-top: var(--sp-4); }
+.toc a { display: inline-block; line-height: var(--tap); font-size: var(--fs-sm); }
+@media (min-width: 900px) {
+  .problem__solve { margin-left: 0; }
+  .problem__scroll[data-more="true"] { mask-image: none; }
+  .toc { margin-left: calc(172px + var(--sp-5)); }
+}
+@media (max-width: 350px) { .tabs a { font-size: var(--fs-xs); } }

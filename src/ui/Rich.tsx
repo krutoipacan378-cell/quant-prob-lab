@@ -2,15 +2,34 @@
 import katex from 'katex'
 import { Fragment, memo, type ReactNode } from 'react'
 
+/** Дробь внутри дроби мельче, иначе четыре этажа сливаются. */
+export function nestFractions(t: string): string {
+  const at = t.indexOf('\\dfrac{')
+  if (at < 0) return t
+  let i = at + 6, out = t.slice(0, i)
+  for (let k = 0; k < 2 && t[i] === '{'; k++) {
+    const from = i
+    for (let depth = 0; i < t.length; i++) {
+      if (t[i] === '{') depth++
+      if (t[i] === '}' && --depth === 0) { i++; break }
+    }
+    out += t.slice(from, i).replaceAll('\\dfrac', '\\frac')
+  }
+  return out + nestFractions(t.slice(i))
+}
+
+// число и единица не расходятся по строкам
+const glue = (s: string) => s.replace(/(^|\d) (?=(?:км|м|ч|мин)(?![а-яё]))/g, '$1\u00a0').replace(/км\/ч/g, 'км/\u2060ч')
+
 export const Tex = memo(({ t, block = false }: { t: string; block?: boolean }) => (
-  <span dangerouslySetInnerHTML={{ __html: katex.renderToString(t, { displayMode: block, throwOnError: false, strict: false }) }} />
+  <span dangerouslySetInnerHTML={{ __html: katex.renderToString(nestFractions(t), { displayMode: block, throwOnError: false, strict: false }) }} />
 ))
 
 function inline(s: string): ReactNode[] {
   return s.split(/((?<!\\)\$[^$]+?(?<!\\)\$|\*\*[^*]+\*\*)/g).map((part, i) => {
     if (part.startsWith('$') && part.length > 1) return <Tex key={i} t={part.slice(1, -1)} />
     if (part.startsWith('**')) return <b key={i}>{part.slice(2, -2)}</b>
-    return <Fragment key={i}>{part.replace(/\\\$/g, '$')}</Fragment>
+    return <Fragment key={i}>{glue(part.replace(/\\\$/g, '$'))}</Fragment>
   })
 }
 

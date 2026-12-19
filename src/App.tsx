@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { MODULES } from './content/modules.ts'
 import { dueIds } from './engine/progress.ts'
 import { storageStatus, update, useProgress } from './engine/store.ts'
 import { useRoute } from './router.ts'
@@ -34,6 +35,9 @@ export function App() {
   }, [theme])
   const path = route.slice(0, 3).join('/')
   useEffect(() => { scrollTo(0, 0) }, [path])
+  const mod = page === 'm' ? MODULES[Number(arg)] : undefined
+  const title = mod ? `${{ notes: 'Конспект', sim: 'Симуляция', practice: 'Практика', boss: 'Босс', summary: 'Сводка' }[sub] ?? 'Конспект'}, модуль ${mod.n}` : NAV.find((n) => n.id === page)?.t ?? 'Сегодня'
+  useEffect(() => { document.title = `${title} | Quant Prob Lab` }, [title])
 
   return (
     <div className={`app${focus ? ' app--focus' : ''}`}>

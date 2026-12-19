@@ -139,6 +139,36 @@ try {
     }
   }
   step('экраны на 375 и 1280 в обеих темах')
+
+  // находки ревью этапа 1: не должны вернуться
+  for (const [w, h] of [[320, 640], [375, 660], [375, 812]]) {
+    const pg = await open(w, h, true)
+    await go(pg, '#/m/0/practice/7')
+    await pg.$eval('.answer__input', (e) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, '0.' + '3'.repeat(90)); e.dispatchEvent(new Event('input', { bubbles: true })) })
+    await wait(100)
+    await noSideScroll(pg, `длинный ответ ${w}`)
+    await click(pg, 'Покажи решение')
+    assert(await pg.$eval('.problem__scroll', (e) => e.scrollWidth <= e.clientWidth + 1), `решение вылезает на ${w}`)
+    if (w === 375) await pg.screenshot({ path: `${shots}app-solution-${h}.png` })
+    for (const x of ['boss', 'practice/8']) {
+      await go(pg, `#/m/0/${x}`)
+      const fits = await pg.$eval('.problem__scroll', (e) => e.scrollHeight <= e.clientHeight + 4 || e.closest('.problem').dataset.keys === 'closed')
+      assert(fits, `${x} ${w}×${h}: условие спрятано за клавиатурой`)
+    }
+    await go(pg, '#/m/0/summary')
+    assert(await pg.$eval('.tabs [aria-current]', (a) => a.getBoundingClientRect().right <= innerWidth + 1), `вкладка «Сводка» не видна на ${w}`)
+    await go(pg, '#/m/0/sim')
+    assert((await pg.$$eval('input[type=range]', (r) => r.map((x) => x.labels[0]?.innerText ?? ''))).every(Boolean), 'ползунок без имени')
+    if (h === 812) assert(await pg.$eval('.sim__buttons', (b) => b.getBoundingClientRect().bottom < document.querySelector('.nav').getBoundingClientRect().top), '«Запустить» под навигацией')
+    await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
+    await click(pg, 'Запустить'); await wait(700)
+    assert.notEqual(await pg.$$eval('.compare dd', (d) => d[1].innerText), '—', 'без анимации результат приходит с задержкой')
+  }
+  const pg = await open(1280, 900)
+  await go(pg, '#/m/0/practice/1')
+  await answer(pg, '26'); await pg.keyboard.press('Enter'); await wait(100)
+  assert.equal((await state(pg)).drafts['m00-p01'].wrongs, 1, 'повтор того же ответа потратил попытку')
+  step('находки ревью закрыты')
   assert.deepEqual(errors, []); step('консоль без ошибок')
 } finally { await browser.close(); await server?.close() }
 process.exit(0)
