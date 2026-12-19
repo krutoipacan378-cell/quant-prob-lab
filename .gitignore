@@ -1,0 +1,7 @@
+node_modules
+dist
+*.tsbuildinfo
+verify/.content.json
+verify/__pycache__
+design/reviews/shots
+.playwright-mcp

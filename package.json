@@ -1,0 +1,34 @@
+{
+  "name": "quant-prob-lab",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "vitest run",
+    "content": "node scripts/lint-content.mjs",
+    "verify": "node scripts/export-content.mjs && python verify/run_all.py",
+    "gate": "node scripts/gate.mjs",
+    "build": "npm run typecheck && npm run content && npm run gate && vite build",
+    "preview": "vite preview",
+    "e2e": "node scripts/e2e.mjs",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "dependencies": {
+    "katex": "^0.19.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/katex": "^0.16.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "puppeteer-core": "^25.19.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
+}

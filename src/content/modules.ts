@@ -1,0 +1,39 @@
+// Программа курса. Содержание модуля подхватывается само, как только появится папка mNN.
+import type { ModuleContent, Notes, Problem } from '../engine/types.ts'
+
+export type ModuleMeta = { id: string; n: number; title: string; en: string; about: string; weeks: number }
+
+const M = (n: number, title: string, en: string, weeks: number, about: string): ModuleMeta =>
+  ({ id: `m${String(n).padStart(2, '0')}`, n, title, en, weeks, about })
+
+export const MODULES: ModuleMeta[] = [
+  M(0, 'Мост', 'Prerequisites', 0.5, 'Множества, ряды, производные и интегралы для плотностей'),
+  M(1, 'Комбинаторика', 'Combinatorics', 1, 'Звёзды и черточки, включения-исключения, рекурсии'),
+  M(2, 'Основы вероятности', 'Probability', 1, 'Условная вероятность, Байес, независимость'),
+  M(3, 'Случайные величины', 'Random variables', 1, 'Матожидание, линейность, индикаторы'),
+  M(4, 'Распределения', 'Distributions', 1, 'От Бернулли до нормального, порядковые статистики'),
+  M(5, 'Дисперсия и корреляция', 'Variance and correlation', 1, 'Ковариация, неравенства Маркова и Чебышёва'),
+  M(6, 'Случайные процессы', 'Stochastic processes', 1, 'Цепи Маркова, разорение игрока, мартингалы'),
+  M(7, 'Предельные теоремы', 'Limit theorems', 0.5, 'Закон больших чисел и ЦПТ'),
+  M(8, 'Статистика', 'Statistics', 1.5, 'Оценки, интервалы, гипотезы, регрессия'),
+  M(9, 'Теория игр', 'Game theory', 1, 'Нэш, смешанные стратегии, минимакс, аукционы'),
+  M(10, 'Квант-специфика', 'Quant interview', 1, 'Келли, market making, Ферми, брейнтизеры'),
+]
+
+const notes = import.meta.glob<{ default: Notes }>('./*/notes.yaml')
+const problems = import.meta.glob<{ default: Problem[] }>('./*/problems.yaml')
+
+export const isReady = (id: string) => `./${id}/problems.yaml` in problems
+export const READY = MODULES.filter((m) => isReady(m.id))
+
+const cache = new Map<string, Promise<ModuleContent>>()
+export function loadModule(id: string): Promise<ModuleContent> {
+  let p = cache.get(id)
+  if (!p) {
+    p = Promise.all([notes[`./${id}/notes.yaml`](), problems[`./${id}/problems.yaml`]()])
+      .then(([n, q]) => ({ notes: n.default, problems: q.default }))
+    p.catch(() => cache.delete(id)) // сеть могла моргнуть: следующая попытка загрузит заново
+    cache.set(id, p)
+  }
+  return p
+}
