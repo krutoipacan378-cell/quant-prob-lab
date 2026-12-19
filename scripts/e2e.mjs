@@ -31,12 +31,14 @@ async function open(w, h, touch = false) {
   await page.goto(url, { waitUntil: 'networkidle0' })
   return page
 }
-const go = async (page, hash) => { await page.evaluate((h) => { location.hash = h }, hash); await wait(350) }
+// на живом сайте модуль догружается по сети
+const loaded = (page) => page.waitForFunction(() => !document.querySelector('[aria-busy]') && (!/\/sim$/.test(location.hash) || document.querySelector('.sim')), { timeout: 10000 })
+const go = async (page, hash) => { await page.evaluate((h) => { location.hash = h }, hash); await wait(350); await loaded(page) }
 const text = (page, sel = 'body') => page.$eval(sel, (e) => e.innerText)
 const click = async (page, label) => {
-  const ok = await page.evaluate((t) => { const b = [...document.querySelectorAll('button, a')].find((e) => e.innerText.trim() === t && !e.disabled); b?.click(); return Boolean(b) }, label)
+  const ok = await page.waitForFunction((t) => { const b = [...document.querySelectorAll('button, a')].find((e) => e.innerText.trim() === t && !e.disabled); b?.click(); return Boolean(b) }, { timeout: 8000 }, label).catch(() => null)
   assert(ok, `нет кнопки «${label}» на ${page.url()}`)
-  await wait(150)
+  await wait(150); await loaded(page)
 }
 const state = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}'), KEY)
 const answer = async (page, v) => { await page.$eval('.answer__input', (e) => e.select()); await page.type('.answer__input', v); await page.keyboard.press('Enter'); await wait(120) }
@@ -52,7 +54,7 @@ try {
   await click(page, 'Конспект записан, к симуляции')
   assert.match(page.url(), /#\/m\/0\/sim/); step('конспект')
 
-  for (const tab of await page.$$eval('.page > div .seg button', (b) => b.map((x) => x.innerText))) {
+  for (const tab of await page.$$eval('.page > div .seg[aria-label="Симуляция"] button', (b) => b.map((x) => x.innerText))) {
     await click(page, tab); await click(page, 'Запустить')
     await page.waitForFunction(() => /10.?000/.test([...document.querySelectorAll('.compare dd')][3].innerText), { timeout: 15000 })
     const [t, e] = await page.$$eval('.compare dd', (d) => d.map((x) => +x.innerText))
