@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Модули</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/golos-text@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5/opsz.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="mock.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script src="mock.js"></script>
+</head>
+<body>
+<div class="app"><nav class="nav" aria-label="Основная"></nav><main class="app__main"><div class="page">
+<header class="page__head"><h1 class="page__title">Модули</h1></header>
+<p class="muted" style="max-width:60ch">Порядок рекомендуемый, открыть можно любой. Процент растёт от решённых задач: чисто даёт 1 балл, с подсказкой 0,6, с решением 0,2.</p>
+<div style="margin:var(--sp-4) 0"><div class="legend" aria-label="Обозначения">
+  <span><i class="ball" data-r="clean"></i>чисто</span><span><i class="ball" data-r="hint"></i>с подсказкой</span><span><i class="ball" data-r="solution"></i>с решением</span><span><i class="ball"></i>впереди</span><span><i class="ball ball--boss" style="--d:16px"></i>босс</span>
+</div></div>
+<ol class="modules sheet" style="padding-block:var(--sp-2)" id="list"></ol></div></main></div>
+<script>mountNav('modules');list.innerHTML=MODULES.map((m,i)=>`<li><a class="module" href="module-notes.html"${i===4?' data-now':''}><span class="module__n">${i}</span><span><span class="module__title">${m[0]}</span><br><span class="term">${m[1]}</span></span><span class="balls">${balls(m[2])}</span><span class="module__pct">${pct(m[2])}%</span></a></li>`).join('');</script>
+</body>
+</html>

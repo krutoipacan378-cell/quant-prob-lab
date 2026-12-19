@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Задача</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/golos-text@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5/opsz.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="mock.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script src="mock.js"></script>
+</head>
+<body>
+<div class="mockbar" id="mb"></div>
+<div class="app app--focus">
+<nav class="nav" aria-label="Основная"></nav>
+<main class="app__main">
+<div class="problem" id="pr" data-keys="open">
+  <header class="problem__top">
+    <a class="btn btn--icon" href="module-notes.html" aria-label="Выйти из практики"><i data-icon="close"></i></a>
+    <div class="balls" id="dots"></div>
+    <span class="timer" id="timer" hidden role="timer">07:42</span>
+    <span class="problem__count" id="count"></span>
+  </header>
+  <div class="problem__scroll">
+    <section class="problem__sheet" id="sheet"><h1 class="sr-only" id="h1"></h1><div id="bosshead"></div><div class="problem__text" id="text"></div></section>
+    <div id="fb" aria-live="polite" style="display:contents"></div>
+  </div>
+  <form class="problem__dock" id="dock" onsubmit="return false">
+    <div class="problem__help" id="help"><button type="button" class="btn btn--quiet" id="hint">Подсказка</button><button type="button" class="btn btn--quiet" id="sol">Покажи решение</button></div>
+    <div class="answer" id="ans" data-state="empty">
+      <div class="answer__preview" id="pv" aria-live="polite"></div>
+      <label class="sr-only" for="in">Ответ</label>
+      <input class="answer__input" id="in" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ответ">
+    </div>
+    <div class="keys" id="keys" role="group" aria-label="Математическая клавиатура"></div>
+    <button class="btn btn--primary btn--wide" id="go" type="submit">Проверить</button>
+  </form>
+</div>
+</main></div>
+<script>
+mountNav('modules');
+const $=(i)=>document.getElementById(i);
+// Клавиатура: [подпись, что вставить, название, класс]. key--phone не видна на десктопе.
+const P='key--phone';
+const K=[['7','7','',P],['8','8','',P],['9','9','',P],['frac','/','Дробь',P+' key--op'],['tex:x^{n}','^','Степень','key--op'],['tex:\\sqrt{\\ }','√(','Корень','key--op'],['ic:back','back','Стереть',P+' key--op'],
+['4','4','',P],['5','5','',P],['6','6','',P],['(','(','',P+' key--op'],[')',')','',P+' key--op'],['tex:C_n^k','C(','Сочетания C(n, k)','key--op'],['!','!','Факториал',P+' key--op'],
+['1','1','',P],['2','2','',P],['3','3','',P],['+','+','',P+' key--op'],['−','−','',P+' key--op'],['×','×','','key--op'],['ln','ln(','Натуральный логарифм','key--op'],
+['0','0','',P+' key--2'],[',',',','Запятая',P],['tex:e','e','Число e','key--op'],['tex:\\pi','π','Число пи','key--op'],['ic:left','left','Курсор влево',P+' key--op'],['ic:right','right','Курсор вправо',P+' key--op']];
+$('keys').innerHTML=K.map(([l,v,n,cl])=>`<button type="button" class="key ${cl}" data-v="${v}"${n?` aria-label="${n}"`:''}>${l==='frac'?'<span class="key__frac"><i></i><i></i></span>':l.startsWith('tex:')?katex.renderToString(l.slice(4)):l.startsWith('ic:')?icon(l.slice(3)):l}</button>`).join('');
+// Разбор строки ответа в LaTeX и число (упрощённый, только для макета)
+function parse(src){let inC=0;const s=src.replace(/\s/g,'').replace(/\*/g,'×').replace(/-/g,'−').replace(/:/g,'/');let i=0;const err=(m)=>{throw Error(m)};
+ const C=(n,k)=>{let r=1;for(let j=0;j<k;j++)r=r*(n-j)/(j+1);return r};const eat=(c)=>s[i]===c&&++i;
+ const close=()=>{if(!eat(')'))err('Не закрыта скобка')};
+ function atom(){const m=(inC?/^\d+/:/^\d+([.,]\d+)?/).exec(s.slice(i));if(m){i+=m[0].length;return{t:m[0].replace(/[.,]/,'{,}'),v:+m[0].replace(',','.')}}
+  if(eat('e'))return{t:'e',v:Math.E};if(eat('π'))return{t:'\\pi',v:Math.PI};
+  if(eat('√')){const b=eat('(')?sum():atom();if(s[i]===')')i++;else if(b.o)err('Не закрыта скобка');return{t:`\\sqrt{${b.t}}`,v:Math.sqrt(b.v)}}
+  if(s.startsWith('ln(',i)){i+=3;const b=sum();close();return{t:`\\ln\\left(${b.t}\\right)`,v:Math.log(b.v)}}
+  if(s.startsWith('C(',i)){i+=2;inC++;const a=sum();if(!eat(',')&&!eat(';'))err('В C(n, k) нужны два числа');const b=sum();close();inC--;return{t:`C_{${a.t}}^{${b.t}}`,v:C(a.v,b.v)}}
+  if(eat('(')){const b=sum();close();return{t:`\\left(${b.t}\\right)`,v:b.v,in:b.t}}
+  err(i<s.length?`Непонятен знак «${s[i]}»`:'Выражение не закончено')}
+ function post(){let a=atom();for(;;){if(eat('!')){let r=1;for(let j=2;j<=a.v;j++)r*=j;a={t:a.t+'!',v:r}}else if(eat('^')){const n=eat('−'),b=atom();a={t:`${a.t}^{${n?'-':''}${b.in||b.t}}`,v:a.v**(n?-b.v:b.v)}}else return a}}
+ function prod(){let a=post();for(;;){if(eat('×')){const b=post();a={t:a.t+'\\cdot '+b.t,v:a.v*b.v}}else if(eat('/')){const b=post();a={t:`\\dfrac{${a.in||a.t}}{${b.in||b.t}}`,v:a.v/b.v}}else return a}}
+ function sum(){let n=eat('−'),a=prod();if(n)a={t:'-'+a.t,v:-a.v};for(;;){if(eat('+')){const b=prod();a={t:a.t+'+'+b.t,v:a.v+b.v}}else if(eat('−')){const b=prod();a={t:a.t+'-'+b.t,v:a.v-b.v}}else return a}}
+ const r=sum();if(i<s.length)err(`Лишний знак «${s[i]}»`);return r}
+function preview(){const v=$('in').value,a=$('ans');if(!v.trim()){a.dataset.state='empty';$('pv').textContent='Дробь, десятичная дробь или выражение';return null}
+ try{const r=parse(v);a.dataset.state='ok';$('pv').innerHTML=katex.renderToString(r.t,{displayMode:true});return r}catch(e){a.dataset.state='unreadable';$('pv').innerHTML=icon('warn')+`<span>${e.message}</span>`;return null}}
+const tx=(s,d=true)=>katex.renderToString(s,{displayMode:d,strict:false});
+const fb=(kind,ic,title,body='')=>`<div class="feedback" data-kind="${kind}">${ic?icon(ic):''}<h2 class="feedback__title" style="font-size:inherit">${title}</h2>${body?`<div class="feedback__body">${body}</div>`:''}</div>`;
+const HINT=`<p>Чётные броски: 2, 4, 6… Запиши вероятность каждого и посмотри, во сколько раз она падает от одного к следующему.</p>`;
+const SOL=`<p>Орёл впервые на броске ${tx('k',false)}: сначала ${tx('k-1',false)} решек, потом орёл.</p>${tx('P(X=2)=\\dfrac14,\\quad P(X=4)=\\dfrac1{16},\\;\\dots')}<p>Это геометрический ряд, первый член и знаменатель равны одной четвёртой.</p>${tx('\\dfrac14+\\dfrac1{16}+\\dots=\\dfrac{\\frac14}{1-\\frac14}=\\dfrac13')}`;
+const TEXT='<p>Бросаем честную монету, пока не выпадет первый орёл. Какова вероятность, что понадобится чётное число бросков?</p><p class="term problem__term" lang="en">fair coin, first heads, even number of tosses</p>';
+const BOSS='<p>Алиса и Боб по очереди бросают честную монету, начинает Алиса. Побеждает тот, у кого первым выпадет орёл. С какой вероятностью победит Алиса?</p><p class="term problem__term" lang="en">Alice and Bob alternate tosses, the first to get heads wins</p>';
+const STATES={
+ empty:{n:'Пусто',v:''},typing:{n:'Набор',v:'C(5,2)/2^5'},unreadable:{n:'Нечитаемо',v:'1/(2+1'},rough:{n:'Грубо',v:'0,3',s:'rough',fb:fb('rough','warn','Слишком грубое округление','<p>Нужна дробь или хотя бы 4 знака после запятой.</p>')},
+ wrong:{n:'Неверно',v:'2/3',s:'wrong',closed:1,fb:fb('wrong','no','Неверно: это шанс на нечётное число бросков','<p>Здесь сложены вероятности бросков 1, 3, 5…</p><hr class="feedback__sep">'+HINT)},
+ hint:{n:'Подсказка',v:'',closed:1,fb:fb('hint','warn','Подсказка',HINT)},
+ correct:{n:'Верно',v:'1/3',s:'correct',closed:1,fb:fb('correct','ok','Верно, одна треть')},
+ solution:{n:'Решение',v:'',closed:1,sol:1,fb:fb('solution','','Решение',SOL)},
+ boss:{n:'Босс',v:'',boss:1},interview:{n:'Собеседование',v:'',iv:1}};
+let cur;
+function show(k){cur=k;const s=STATES[k],pr=$('pr');
+ pr.className='problem'+(s.boss?' problem--boss':'');pr.dataset.keys=s.closed?'closed':'open';
+ $('sheet').classList.toggle('invert',!!s.boss);$('bosshead').innerHTML=s.boss?'<div class="problem__boss"><i class="ball ball--boss" data-r="clean"></i>Босс модуля 0</div>':'';
+ $('text').innerHTML=s.boss?BOSS:TEXT;$('h1').textContent=s.boss?'Босс модуля':s.iv?'Собеседование, задача 2':'Задача 3';
+ $('dots').hidden=!!s.iv;$('dots').innerHTML=s.boss?balls('cchcccc.',7):k==='correct'?balls('ccc.....'):k==='solution'?balls('ccs.....'):balls('cc......',2);
+ if(k==='correct')$('dots').children[2].classList.add('ball--new');
+ $('timer').hidden=!s.iv;$('count').textContent=s.boss?'':s.iv?'2 из 5':'3 из 7';
+ $('help').hidden=!!(s.iv||k==='correct'||s.sol);if(s.boss)$('help').hidden=false;
+ $('hint').disabled=k==='hint'||k==='wrong';
+ $('in').value=s.v;preview();if(s.s)$('ans').dataset.state=s.s;$('ans').hidden=!!s.sol;
+ $('fb').innerHTML=s.fb||'';
+ $('go').textContent=k==='correct'||s.sol?'Следующая задача':s.iv?'Ответить':'Проверить';$('go').disabled=!s.v&&!s.sol;
+ $('in').readOnly=k==='correct';
+ document.querySelectorAll('#mb button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));}
+document.addEventListener('DOMContentLoaded',()=>{const mb=document.getElementById('mb');if(mb){mb.innerHTML=Object.entries(STATES).map(([k,s])=>`<button data-s="${k}">${s.n}</button>`).join('');mb.onclick=e=>e.target.dataset.s&&show(e.target.dataset.s)}show(q.get('state')||'empty')});
+$('in').oninput=()=>{preview();$('go').disabled=!$('in').value.trim()};
+$('in').onclick=()=>{if(cur!=='correct')$('pr').dataset.keys='open'};
+$('keys').onclick=(e)=>{const b=e.target.closest('.key');if(!b)return;const el=$('in'),v=b.dataset.v;let a=el.selectionStart,z=el.selectionEnd;
+ if(v==='left'||v==='right'){a=Math.max(0,a+(v==='left'?-1:1));el.setSelectionRange(a,a);el.focus();return}
+ if(v==='back'){if(a===z)a=Math.max(0,a-1);el.setRangeText('',a,z,'end')}else el.setRangeText(v,a,z,'end');el.focus();el.oninput()};
+$('hint').onclick=()=>show('hint');$('sol').onclick=()=>show('solution');
+$('go').onclick=()=>{if(cur==='correct'||cur==='solution')return show('empty');const r=preview();if(!r)return;const val=$('in').value,d=Math.abs(r.v-1/3);const k=d<1e-4?'correct':d<.05?'rough':'wrong';show(k);$('in').value=val;$('pv').innerHTML=tx(r.t);$('go').disabled=false};
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Симуляция: мост</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/golos-text@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5/opsz.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="mock.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script src="mock.js"></script>
+</head>
+<body>
+<div class="app"><nav class="nav" aria-label="Основная"></nav><main class="app__main"><div class="page">
+<header class="page__head"><div><h1 class="page__title">Модуль 0. Мост</h1><p class="term" lang="en">Foundations</p></div><button class="btn btn--icon only-phone" type="button" data-theme-toggle aria-label="Сменить тему"><i data-icon="theme"></i></button></header>
+<nav class="tabs" aria-label="Разделы модуля"><a href="module-notes.html">Конспект</a><a href="module-sim.html" aria-current="page">Симуляция</a><a href="problem.html">Практика</a><a href="problem.html?state=boss">Босс</a><a href="module-summary.html">Сводка</a></nav>
+<div class="sim">
+  <p class="sim__lead">Бросаем монету до первого орла. Как часто он приходит на чётном броске?</p>
+  <section class="sim__stage" aria-label="График">
+    <dl class="compare">
+      <div><dt><i class="compare__key"></i>Теория</dt><dd id="vt"></dd></div>
+      <div><dt><i class="compare__key compare__key--exp"></i>Эксперимент</dt><dd id="ve"></dd></div>
+      <div><dt>Расхождение</dt><dd id="vd"></dd></div>
+      <div><dt>Прогонов</dt><dd id="vn"></dd></div>
+    </dl>
+    <p class="sim__axis">Доля серий, где орёл пришёл на чётном броске</p>
+    <div class="sim__plot"><canvas id="c" role="img" aria-label="Доля чётных серий приближается к теоретической линии"></canvas><div class="sim__tip" id="tip" hidden></div></div>
+    <p class="sim__axis" style="text-align:right">Число прогонов, шаг шкалы ×10</p>
+  </section>
+  <section class="sim__panel" aria-label="Параметры">
+    <div class="slider"><label for="p">Вероятность орла p</label><output id="po" for="p"></output><input type="range" id="p" min="0.05" max="0.95" step="0.05" value="0.5"></div>
+    <div><p class="muted" id="nl" style="font-size:var(--fs-sm);margin-bottom:var(--sp-2)">Прогонов за запуск</p>
+      <div class="seg seg--wide" role="radiogroup" aria-labelledby="nl" id="ns"><button role="radio" aria-checked="false" value="100">100</button><button role="radio" aria-checked="false" value="1000">1 000</button><button role="radio" aria-checked="true" value="10000">10 000</button><button role="radio" aria-checked="false" value="100000">10<sup>5</sup></button></div></div>
+    <div class="sim__buttons"><button class="btn btn--primary" id="run">Запустить</button><button class="btn" id="reset">Сбросить</button></div>
+    <p class="muted" id="note" style="font-size:var(--fs-sm)"></p>
+    <a class="btn btn--quiet" style="justify-self:start;margin-left:calc(var(--sp-3)*-1)" href="problem.html">К практике</a>
+  </section>
+</div>
+</div></main></div>
+<script>
+mountNav('modules');
+const $=(i)=>document.getElementById(i),c=$('c'),g=c.getContext('2d');
+const f4=(x)=>x.toFixed(4).replace('.',','),fn=(n)=>n.toLocaleString('ru-RU');
+let p=.5,N=1e4,pts=[],shown=0,raf=0,seed=7;
+const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+const theory=()=>(1-p)/(2-p); // сумма p(1-p)^(k-1) по чётным k
+function simulate(){let hit=0;const out=[];let next=1;for(let i=1;i<=N;i++){let k=1;while(rnd()>=p)k++;if(k%2===0)hit++;if(i>=next||i===N){out.push([i,hit/i]);next=Math.max(i+1,i*1.012);}}return out;}
+function draw(hover){
+  const s=getComputedStyle(document.documentElement),v=(n)=>s.getPropertyValue(n).trim(),r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+  c.width=w*r;c.height=h*r;g.scale(r,r);const L=34,B=22,T=10,Rr=10,W=w-L-Rr,H=h-T-B,mx=Math.log10(N);
+  const X=(n)=>L+W*Math.log10(n)/mx,Y=(y)=>T+H*(1-y);
+  g.font='13px "Golos Text Variable", sans-serif';g.fillStyle=v('--chart-axis');g.strokeStyle=v('--chart-grid');g.lineWidth=1;g.textBaseline='middle';g.textAlign='right';
+  for(const y of [0,.25,.5,.75,1]){g.beginPath();g.moveTo(L,Math.round(Y(y))+.5);g.lineTo(w-Rr,Math.round(Y(y))+.5);g.stroke();if(y*2%1===0)g.fillText(String(y).replace('.',','),L-8,Y(y));}
+  g.textBaseline='alphabetic';for(let e=0;e<=mx;e++){g.textAlign=e===0?'left':e===mx?'right':'center';g.fillText(fn(10**e),X(10**e),h-4);}
+  g.lineJoin='round';g.lineWidth=2;g.strokeStyle=v('--chart-exp');g.beginPath();
+  const vis=pts.slice(0,shown);vis.forEach(([n,y],i)=>i?g.lineTo(X(n),Y(y)):g.moveTo(X(n),Y(y)));g.stroke();
+  g.lineWidth=2.5;g.strokeStyle=v('--chart-theory');g.beginPath();g.moveTo(L,Y(theory()));g.lineTo(w-Rr,Y(theory()));g.stroke();
+  const last=vis.at(-1),dot=(q)=>{g.beginPath();g.arc(X(q[0]),Y(q[1]),5,0,7);g.fillStyle=v('--chart-exp');g.fill();g.lineWidth=2;g.strokeStyle=v('--surface');g.stroke();};
+  if(last)dot(last);
+  if(hover!=null&&vis.length){const n=10**((hover-L)/W*mx);const q=vis.reduce((a,b)=>Math.abs(b[0]-n)<Math.abs(a[0]-n)?b:a);dot(q);const t=$('tip');t.hidden=false;t.textContent=`${fn(q[0])} прогонов: ${f4(q[1])}`;t.style.transform=`translate(${Math.min(Math.max(X(q[0])-70,0),w-t.offsetWidth)}px,${T}px)`;}else $('tip').hidden=true;
+  $('vt').textContent=f4(theory());$('ve').textContent=last?f4(last[1]):'—';$('vd').textContent=last?f4(Math.abs(last[1]-theory())):'—';$('vn').textContent=last?fn(last[0]):'0';
+}
+function run(){cancelAnimationFrame(raf);pts=simulate();const t0=performance.now(),D=matchMedia('(prefers-reduced-motion: reduce)').matches||new URLSearchParams(location.search).get('clean')?0:1400;
+  (function step(t){const k=D?Math.min(1,(t-t0)/D):1;shown=Math.max(1,Math.round(pts.length*k));draw();if(k<1)raf=requestAnimationFrame(step);})(t0);}
+function sync(){p=+$('p').value;$('po').textContent=String(p).replace('.',',');$('p').style.setProperty('--v',(p-.05)/.9*100+'%');const q=theory();$('note').textContent=`В 95 случаях из 100 при ${fn(N)} прогонов расхождение меньше ${f4(1.96*Math.sqrt(q*(1-q)/N))}.`;}
+const clear=()=>{cancelAnimationFrame(raf);pts=[];shown=0;sync();draw();};
+$('p').oninput=clear;$('reset').onclick=clear;$('run').onclick=run;$('ns').addEventListener('pick',e=>{N=+e.detail;clear();});
+c.onpointermove=(e)=>draw(e.offsetX);c.onpointerleave=()=>draw();addEventListener('themechange',()=>draw());addEventListener('resize',()=>draw());
+sync();document.fonts.ready.then(run);
+</script>
+</body>
+</html>

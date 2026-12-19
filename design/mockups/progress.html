@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Прогресс</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/golos-text@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5/opsz.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="mock.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script src="mock.js"></script>
+</head>
+<body>
+<div class="app"><nav class="nav" aria-label="Основная"></nav><main class="app__main"><div class="page">
+<header class="page__head"><h1 class="page__title">Прогресс</h1></header>
+<section class="sheet"><h2 class="h2">Занятия</h2><p class="muted" style="margin-bottom:var(--sp-4)">17 дней подряд, это самая длинная серия. За 5 недель 32 занятия, 54 часа.</p>
+<div class="cal" id="cal" role="img" aria-label="Календарь: 32 дня с занятиями с 16 ноября по 20 декабря"></div>
+<div class="legend" style="margin-top:var(--sp-3)"><span>меньше часа</span><span class="cal__scale"><i style="background:var(--heat-1)"></i><i style="background:var(--heat-2)"></i><i style="background:var(--heat-3)"></i></span><span>2 часа и больше</span></div></section>
+<section class="page__section"><h2>Слабые темы</h2><div class="table-wrap"><table class="table"><thead><tr><th>Тема</th><th class="n">Чисто</th><th class="n">Модуль</th></tr></thead><tbody>
+<tr><td>Звёзды и черточки<br><span class="term" lang="en">stars and bars</span></td><td class="n">1 из 3</td><td class="n">1</td></tr>
+<tr><td>Трюк с индикаторами<br><span class="term" lang="en">indicator variables</span></td><td class="n">2 из 4</td><td class="n">3</td></tr>
+<tr><td>Формула Байеса<br><span class="term" lang="en">Bayes’ theorem</span></td><td class="n">3 из 5</td><td class="n">2</td></tr></tbody></table></div>
+<a class="btn" style="margin-top:var(--sp-3)" href="#">Повторить слабые темы</a></section>
+<section class="page__section"><h2>По модулям</h2><div class="legend" aria-label="Обозначения">
+  <span><i class="ball" data-r="clean"></i>чисто</span><span><i class="ball" data-r="hint"></i>с подсказкой</span><span><i class="ball" data-r="solution"></i>с решением</span><span><i class="ball"></i>впереди</span><span><i class="ball ball--boss" style="--d:16px"></i>босс</span>
+</div><ol class="modules" id="list" style="margin-top:var(--sp-2)"></ol></section>
+<section class="page__section"><h2>Настройки</h2><ul class="rows">
+<li style="flex-wrap:wrap"><div class="row__body"><h3 class="row__title" style="font-size:inherit" id="tl">Тема</h3></div><div class="seg" role="radiogroup" aria-labelledby="tl" id="th"><button role="radio" value="dark" aria-checked="true">Доска</button><button role="radio" value="light" aria-checked="false">Тетрадь</button></div></li>
+<li style="flex-wrap:wrap"><div class="row__body" style="min-width:220px"><h3 class="row__title" style="font-size:inherit">Данные</h3><p class="muted">Прогресс хранится только в этом браузере. Сохрани файл, чтобы перенести его на телефон.</p></div><div class="chips"><button class="btn">Сохранить файл</button><button class="btn">Загрузить файл</button></div></li></ul></section>
+</div></main></div>
+<script>mountNav('progress');
+list.innerHTML=MODULES.map((m,i)=>`<li><a class="module" href="module-notes.html"><span class="module__n">${i}</span><span class="module__title">${m[0]}</span><span class="balls">${balls(m[2])}</span><span class="module__pct">${pct(m[2])}%</span></a></li>`).join('');
+// 12 недель с 5 октября 2026 (понедельник), сегодня 20 декабря; начало занятий 16 ноября
+const L='3213022 2302121 1320333 2333213 3233312'.split(' ').join('');
+const start=new Date(2026,9,5),today=new Date(2026,11,20),first=new Date(2026,10,16);const day=864e5;let h='<span></span>'+['пн','','ср','','пт','','вс'].map(d=>`<span class="cal__w">${d}</span>`).join('');
+const mn=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];let pm=-1,cnt=0;
+for(let w=0;w<12;w++){const d0=new Date(2026,9,5+w*7);h+=`<span class="cal__m">${d0.getMonth()!==pm?mn[d0.getMonth()]:''}</span>`;pm=d0.getMonth();
+ for(let k=0;k<7;k++){const d=new Date(2026,9,5+w*7+k);const i=Math.round((d-first)/day);const l=i>=0&&d<=today?+L[i]:0;if(l)cnt++;
+ h+=`<i class="cal__d"${l?` data-l="${l}"`:''}${+d===+today?' data-today':''}${d>today?' data-future':''} title="${d.toLocaleDateString('ru')}"></i>`;}}
+cal.innerHTML=h;console.log('занятий',cnt);
+th.addEventListener('pick',e=>setTheme(e.detail));th.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.value===document.documentElement.dataset.theme));
+</script>
+</body>
+</html>

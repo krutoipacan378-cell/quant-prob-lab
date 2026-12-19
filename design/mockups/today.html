@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сегодня</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/golos-text@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5/opsz.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="mock.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script src="mock.js"></script>
+</head>
+<body>
+<div class="mockbar"><button data-v="week" aria-pressed="true">Пятая неделя</button><button data-v="first" aria-pressed="false">Первый день</button></div>
+<div class="app">
+<nav class="nav" aria-label="Основная"></nav>
+<main class="app__main"><div class="page">
+  <header class="page__head">
+    <h1 class="page__title">Сегодня</h1>
+    <div class="streak"><span class="streak__days" aria-hidden="true" id="days"></span><span id="streak"></span></div>
+  </header>
+  <section aria-labelledby="map">
+    <h2 class="sr-only" id="map">Карта решённых задач по модулям</h2>
+    <div class="galton" id="galton"></div>
+    <div class="galton__names" id="names" aria-hidden="true"></div>
+    <div style="margin-top:var(--sp-3)"><div class="legend" aria-label="Обозначения">
+  <span><i class="ball" data-r="clean"></i>чисто</span><span><i class="ball" data-r="hint"></i>с подсказкой</span><span><i class="ball" data-r="solution"></i>с решением</span><span><i class="ball"></i>впереди</span><span><i class="ball ball--boss" style="--d:16px"></i>босс</span>
+</div></div>
+  </section>
+  <section class="next" style="margin-top:var(--sp-6)"><div><h2 class="next__title" id="nt"></h2><p class="muted" id="np"></p></div><a class="btn btn--primary" href="problem.html" id="nb"></a></section>
+  <section class="page__section"><ul class="rows" id="rows"></ul></section>
+</div></main></div>
+<script>
+mountNav('today');
+const S={week:{n:4,streak:'17 дней подряд',on:7,t:'Геометрическое распределение',p:'Модуль 4, задача 3 из 7',b:'Продолжить',
+ rows:[['Повторить 6 задач','Около 10 минут. Больше всего из модуля 1','Повторить'],['Разминка устного счёта','2 минуты. Рекорд 43','Считать'],['Мини-собеседование','3 задачи из модулей 0–3, 25 минут','Начать']]},
+ first:{n:0,streak:'Серия начнётся сегодня',on:0,t:'Мост: множества, ряды, интегралы',p:'Модуль 0, конспект из 5 тем. Понадобится тетрадь',b:'Открыть конспект',
+ rows:[['Разминка устного счёта','2 минуты. Первая попытка станет точкой отсчёта','Считать']]}};
+function show(v){const s=S[v];const M=MODULES.map(m=>v==='first'?m[2].replace(/./g,'.'):m[2]);
+ galton.innerHTML=MODULES.map((m,i)=>`<a class="galton__col" href="modules.html"${i===s.n?' aria-current="true"':''} aria-label="Модуль ${i}. ${m[0]}, освоено ${pct(M[i])}%">${balls(M[i])}</a>`).join('');
+ names.innerHTML=MODULES.map((m,i)=>`<div><b>${i}</b><span>${m[3]}</span></div>`).join('');
+ streak.textContent=s.streak;days.innerHTML=Array.from({length:7},(_,i)=>`<i${i<s.on?' data-on':''}></i>`).join('');
+ nt.textContent=s.t;np.textContent=s.p;nb.textContent=s.b;
+ rows.innerHTML=s.rows.map(r=>`<li><div class="row__body"><h3 class="row__title" style="font-size:inherit">${r[0]}</h3><p class="muted">${r[1]}</p></div><a class="btn" href="#">${r[2]}</a></li>`).join('');
+ document.querySelectorAll('.mockbar button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));}
+show(q.get('state')||'week');
+document.querySelector('.mockbar').onclick=e=>e.target.dataset.v&&show(e.target.dataset.v);
+</script>
+</body>
+</html>

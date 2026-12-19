@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Конспект: мост</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/golos-text@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5/opsz.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="mock.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script src="mock.js"></script>
+</head>
+<body>
+<div class="app"><nav class="nav" aria-label="Основная"></nav><main class="app__main"><div class="page"><header class="page__head"><div><h1 class="page__title">Модуль 0. Мост</h1><p class="term">Foundations</p></div><button class="btn btn--icon only-phone" type="button" data-theme-toggle aria-label="Сменить тему"><i data-icon="theme"></i></button></header><nav class="tabs" aria-label="Разделы модуля"><a href="module-notes.html" aria-current="page">Конспект</a><a href="module-sim.html">Симуляция</a><a href="problem.html">Практика</a><a href="problem.html?state=boss">Босс</a><a href="module-summary.html">Сводка</a></nav>
+<article class="notes sheet">
+<header class="notes__head"><h2 class="notes__title">Множества, ряды, площади</h2><p class="topic__term" lang="en">sets, series, areas</p></header>
+<section class="topic" id="sets"><h2 class="topic__title">Множества</h2><p class="topic__term" lang="en">sets</p>
+  <p class="rule"><b>Объединение</b> (union): складываем размеры и один раз вычитаем общую часть, иначе она посчитана дважды.</p><div class="fx"><div class="fx__formula" data-tex="|A\cup B|=|A|+|B|-|A\cap B|"></div><div class="fx__example"><p>Сколько чисел от 1 до 100 делятся на 2 или на 3? На 6 делятся 16, их вычитаем.</p><div data-tex="50+33-16=67"></div></div></div>
+  <p class="rule"><b>Дополнение</b> (complement): всё, что не попало в <span data-m="A"></span>. Часто считать его проще, чем само <span data-m="A"></span>.</p><div class="fx"><div class="fx__formula" data-tex="|\overline{A}|=|\Omega|-|A|"></div><div class="fx__example"><p>Не делятся ни на 2, ни на 3:</p><div data-tex="100-67=33"></div></div></div></section>
+<section class="topic" id="sums"><h2 class="topic__title">Суммы</h2><p class="topic__term" lang="en">finite sums</p>
+  <p class="rule">Знак <span data-m="\Sigma"></span> значит «сложи всё, что получается при <span data-m="k"></span> от 1 до <span data-m="n"></span>». Сумма первых <span data-m="n"></span> чисел:</p><div class="fx"><div class="fx__formula" data-tex="\sum_{k=1}^{n}k=\dfrac{n(n+1)}{2}"></div><div class="fx__example"><p>Числа от 1 до 100:</p><div data-tex="\dfrac{100\cdot 101}{2}=5050"></div></div></div>
+  <p class="rule">Сумма квадратов пригодится для дисперсии кубика.</p><div class="fx"><div class="fx__formula" data-tex="\sum_{k=1}^{n}k^2=\dfrac{n(n+1)(2n+1)}{6}"></div><div class="fx__example"><p>Шесть граней кубика:</p><div data-tex="\dfrac{6\cdot 7\cdot 13}{6}=91"></div></div></div></section>
+<section class="topic" id="geom"><h2 class="topic__title">Геометрический ряд</h2><p class="topic__term" lang="en">geometric series</p>
+  <p class="rule">Каждый член в <span data-m="q"></span> раз больше предыдущего. Сумма первых <span data-m="n"></span> членов, если <span data-m="q"></span> не равно 1:</p><div class="fx"><div class="fx__formula" data-tex="\sum_{k=0}^{n-1}aq^k=a\cdot\dfrac{1-q^n}{1-q}"></div><div class="fx__example"><p><span data-m="a=1"></span>, <span data-m="q=0{,}5"></span>, пять членов:</p><div data-tex="1+\dfrac12+\dfrac14+\dfrac18+\dfrac1{16}=\dfrac{1-\frac{1}{32}}{1-\frac12}=\dfrac{31}{16}=1{,}9375"></div></div></div>
+  <p class="rule">Если <span data-m="|q|&lt;1"></span>, хвост исчезает и <b>бесконечная сумма</b> конечна. Это главная формула модуля.</p><div class="fx"><div class="fx__formula" data-tex="\sum_{k=0}^{\infty}aq^k=\dfrac{a}{1-q}"></div><div class="fx__example"><p>Первый орёл на чётном броске: <span data-m="a"></span> и <span data-m="q"></span> равны одной четвёртой.</p><div data-tex="\dfrac14+\dfrac1{16}+\dfrac1{64}+\dots=\dfrac{\frac14}{1-\frac14}=\dfrac13"></div></div></div>
+  <p class="rule">Ряд с множителем <span data-m="k"></span>. Из него получается среднее число бросков до первого орла.</p><div class="fx"><div class="fx__formula" data-tex="\sum_{k=1}^{\infty}kq^{k-1}=1+2q+3q^2+4q^3+5q^4+\dots=\dfrac{1}{(1-q)^2}"></div><div class="fx__example"><p>При <span data-m="q=0{,}5"></span>:</p><div data-tex="1+1+\dfrac34+\dfrac12+\dfrac5{16}+\dots=\dfrac{1}{\left(1-\frac12\right)^2}=4"></div></div></div></section>
+<section class="topic" id="deriv"><h2 class="topic__title">Производная</h2><p class="topic__term" lang="en">derivative</p>
+  <p class="rule">Производная показывает, как быстро растёт функция в точке. Для степени: показатель вперёд, степень на единицу меньше.</p><div class="fx"><div class="fx__formula" data-tex="\left(x^n\right)^{\prime}=nx^{n-1}"></div><div class="fx__example"><p>Куб в точке <span data-m="x=2"></span>:</p><div data-tex="\left(x^3\right)^{\prime}=3x^2=3\cdot 2^2=12"></div></div></div>
+  <p class="rule">Для экспоненты: множитель из показателя выходит вперёд.</p><div class="fx"><div class="fx__formula" data-tex="\left(e^{-\lambda x}\right)^{\prime}=-\lambda e^{-\lambda x}"></div><div class="fx__example"><p><span data-m="\lambda=2"></span>, точка <span data-m="x=0"></span>:</p><div data-tex="-2\cdot e^{0}=-2"></div></div></div></section>
+<section class="topic" id="integ"><h2 class="topic__title">Интеграл и плотность</h2><p class="topic__term" lang="en">integral, density</p>
+  <p class="rule">Интеграл — это площадь под графиком. Для степени, если <span data-m="n"></span> не равно −1:</p><div class="fx"><div class="fx__formula" data-tex="\int_a^b x^n\,dx=\dfrac{b^{n+1}-a^{n+1}}{n+1}"></div><div class="fx__example"><p>Парабола от 0 до 1:</p><div data-tex="\int_0^1 x^2\,dx=\dfrac{1^3-0^3}{3}=\dfrac13"></div></div></div>
+  <p class="rule">Плотность (density) неотрицательна, и вся площадь под ней равна 1. Вероятность попасть в отрезок равна площади над ним.</p><div class="fx"><div class="fx__formula" data-tex="P(X&gt;t)=\int_t^{\infty}\lambda e^{-\lambda x}\,dx=e^{-\lambda t}"></div><div class="fx__example"><p><span data-m="\lambda=0{,}5"></span>, <span data-m="t=2"></span>:</p><div data-tex="P(X&gt;2)=e^{-1}\approx 0{,}3679"></div></div></div></section>
+<div class="notes__end"><a class="btn btn--primary" href="module-sim.html">Конспект записан, к симуляции</a></div>
+</article></div></main></div><script>mountNav('modules')</script>
+</body>
+</html>

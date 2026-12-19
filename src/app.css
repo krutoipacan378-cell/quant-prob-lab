@@ -1,0 +1,14 @@
+/* Мелкие дополнения к дизайн-системе, нужные только приложению. */
+.fx__name { padding: var(--sp-3) var(--sp-4) 0; color: var(--text-3); font-size: var(--fs-sm); }
+.fx__example > div { color: var(--text); }
+.rich > * + * { margin-top: var(--sp-3); }
+.rich .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 2px; }
+.module--soon { cursor: default; }
+.module--soon .module__title, .module--soon .module__pct { color: var(--text-2); font-weight: var(--fw-medium); }
+.module--soon:hover .module__title { text-decoration: none; }
+.rows--wrap > li { flex-wrap: wrap; }
+.row__title { font-size: inherit; }
+.only-desktop { display: none; }
+@media (min-width: 900px) { .fx__name { padding-inline: var(--sp-5); } .only-desktop { display: block; } }
+.sim__what { font-weight: 600; margin-bottom: var(--sp-3); }
+.sim__note { font-size: var(--fs-sm); line-height: 1.7; }

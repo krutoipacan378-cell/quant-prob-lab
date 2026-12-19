@@ -51,8 +51,8 @@ it('освоение и слабые темы', () => {
   const qs = [{ id: 'a', topic: 't1' }, { id: 'b', topic: 't2' }, { id: 'c', topic: 't2', boss: true }, { id: 'f', topic: 't3', range: [] }]
   let p = finish(emptyProgress(), 'a', D)
   p = finish(setDraft(p, 'b', { ...emptyDraft(), shown: true }), 'b', D)
-  expect(mastery(p, qs)).toBe(33) // (1 + 0.3) / 4
-  expect(weakTopics(p, qs)).toEqual([{ topic: 't2', score: 0.3 }])
+  expect(mastery(p, qs)).toBe(40) // (1 + 0.2) / 3
+  expect(weakTopics(p, qs)).toEqual([{ topic: 't2', score: 0.2 }])
   expect(mastery(['a', 'b', 'c'].reduce((s, id) => finish(s, id, D), emptyProgress()), qs)).toBe(100)
 })
 

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#12211b" />
+    <meta name="description" content="Тренажёр по вероятности, статистике и теории игр для собеседований в квант-фирмы" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>Quant Prob Lab</title>
+    <script>
+      try { if (JSON.parse(localStorage.getItem('quant-prob-lab')).settings.theme === 'light') document.documentElement.dataset.theme = 'light' } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

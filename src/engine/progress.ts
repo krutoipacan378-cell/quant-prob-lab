@@ -17,8 +17,8 @@ export type Progress = {
   solved: Record<string, ProblemRecord>
   srs: Record<string, SrsCard>
   drafts: Record<string, Draft>
-  /** Прочитанные разделы конспекта: m00 → [0, 1, 4]. */
-  notes: Record<string, number[]>
+  /** День, когда конспект модуля записан в тетрадь. */
+  notes: Record<string, string>
   /** Сколько заданий закрыто в день. */
   days: Record<string, number>
   settings: { theme: 'dark' | 'light' }
@@ -74,10 +74,8 @@ export function review(p: Progress, id: string, clean: boolean, today = dayKey()
 export const dueIds = (p: Progress, today = dayKey()) =>
   Object.entries(p.srs).filter(([, c]) => c.due <= today).sort((a, b) => a[1].due.localeCompare(b[1].due)).map(([id]) => id)
 
-export function readNote(p: Progress, mod: string, section: number): Progress {
-  const had = p.notes[mod] ?? []
-  return had.includes(section) ? p : { ...p, notes: { ...p.notes, [mod]: [...had, section].sort((a, b) => a - b) } }
-}
+export const readNotes = (p: Progress, mod: string, day = dayKey()): Progress =>
+  p.notes[mod] ? p : { ...p, notes: { ...p.notes, [mod]: day }, days: bump(p, day) }
 
 // ---------- сводки ----------
 /** Дни подряд. Сегодня ещё не занимался — серия держится до конца дня. */
@@ -88,17 +86,16 @@ export function streak(p: Progress, today = dayKey()): number {
   return n
 }
 
-const SCORE: Record<Quality, number> = { clean: 1, hinted: 0.7, shown: 0.3 }
+const SCORE: Record<Quality, number> = { clean: 1, hinted: 0.6, shown: 0.2 }
 export const scoreOf = (r?: ProblemRecord) => (!r ? 0 : r.recovered ? Math.max(0.9, SCORE[r.quality]) : SCORE[r.quality])
 
 type Light = { id: string; topic: string; boss?: boolean; range?: unknown }
-/** % освоения модуля. Босс весит вдвое, оценки Ферми не входят. */
+/** % освоения модуля. Оценки Ферми не входят. */
 export function mastery(p: Progress, problems: Light[]): number {
   let got = 0, all = 0
   for (const q of problems) {
     if (q.range) continue
-    const w = q.boss ? 2 : 1
-    all += w; got += w * scoreOf(p.solved[q.id])
+    all++; got += scoreOf(p.solved[q.id])
   }
   return all ? Math.round((100 * got) / all) : 0
 }
@@ -126,7 +123,7 @@ export function parseProgress(raw: unknown): Progress | null {
     solved: pick(raw.solved, (v) => isObj(v) && ['clean', 'hinted', 'shown'].includes(v.quality as string) && nat(v.wrongs) && DAY.test(String(v.at))),
     srs: pick(raw.srs, (v) => isObj(v) && DAY.test(String(v.due)) && nat(v.step) && nat(v.variant)),
     drafts: pick(raw.drafts, (v) => isObj(v) && nat(v.wrongs) && nat(v.hints) && typeof v.shown === 'boolean' && typeof v.input === 'string'),
-    notes: pick(raw.notes, (v) => Array.isArray(v) && v.every(nat)),
+    notes: pick(raw.notes, (v) => DAY.test(String(v))),
     days: pick(raw.days, nat),
     settings: { theme: isObj(raw.settings) && raw.settings.theme === 'light' ? 'light' : 'dark' },
   }

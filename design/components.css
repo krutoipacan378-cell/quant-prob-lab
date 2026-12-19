@@ -1,0 +1,423 @@
+/* Quant Prob Lab — компоненты. Подключать после tokens.css и katex.min.css.
+   Имена: блок, блок__элемент, блок--вид. Состояния: data-* и aria-*. Брейкпоинт один: 900px. */
+
+/* ---------- Основа ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--fw-regular) var(--fs-md) / var(--lh-ui) var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+a { color: var(--accent); text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+[hidden] { display: none !important; }
+.icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--text-2); }
+.term { color: var(--text-3); font-size: var(--fs-sm); font-weight: var(--fw-regular); }
+.invert { background: var(--surface); color: var(--text); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Каркас и навигация ---------- */
+.app { min-height: 100dvh; }
+.app__main { padding: var(--sp-4) var(--sp-4) calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--sp-6)); min-width: 0; }
+.page { max-width: var(--w-page); margin: 0 auto; }
+.page__head { display: flex; align-items: center; gap: var(--sp-4); justify-content: space-between; min-height: var(--tap); margin-bottom: var(--sp-4); }
+.page__title { font: var(--fw-bold) var(--fs-xl) / var(--lh-tight) var(--font-ui); letter-spacing: -0.015em; text-wrap: balance; }
+.page__section { margin-top: var(--sp-7); }
+.page__section > h2, .h2 { font: var(--fw-bold) var(--fs-lg) / var(--lh-tight) var(--font-ui); margin-bottom: var(--sp-3); }
+
+.nav {
+  position: fixed; inset: auto 0 0; z-index: 10;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface); border-top: 1px solid var(--line);
+}
+.nav__brand, .nav__foot { display: none; }
+.nav__link {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--text-2); text-decoration: none; font-size: var(--fs-xs); font-weight: var(--fw-medium); line-height: 1.1;
+}
+.nav__link:hover { color: var(--text); }
+.nav__link[aria-current] { color: var(--accent); }
+.nav__link[aria-current] .icon { stroke-width: 2.4; }
+.nav .nav__link--wide, .nav__count { display: none; } /* Повторение на телефоне открывается с экрана «Сегодня» */
+.app--focus .nav { display: none; }
+.app--focus .app__main { padding: 0; }
+
+@media (min-width: 900px) {
+  .app { display: grid; grid-template-columns: var(--nav-w) minmax(0, 1fr); }
+  .app__main { padding: var(--sp-6) var(--sp-7) var(--sp-8); }
+  .app--focus .app__main { padding: var(--sp-5) var(--sp-7); }
+  .nav, .app--focus .nav {
+    position: sticky; inset: 0 auto auto; height: 100dvh; padding: var(--sp-5) var(--sp-3);
+    display: flex; flex-direction: column; gap: 2px;
+    border-top: 0; border-right: 1px solid var(--line); background: transparent;
+  }
+  .nav__brand { display: block; padding: 0 var(--sp-3) var(--sp-5); font: 600 1.25rem / 1.15 var(--font-read); color: var(--text); text-decoration: none; }
+  .nav__link { flex-direction: row; justify-content: flex-start; gap: var(--sp-3); min-height: var(--tap); padding: 0 var(--sp-3); border-radius: var(--r-key); font-size: var(--fs-md); }
+  .nav .nav__link--wide { display: flex; }
+  .only-phone { display: none !important; }
+  .nav__link:hover { background: var(--raised); }
+  .nav__link[aria-current] { background: var(--accent-soft); }
+  .nav__count { display: block; margin-left: auto; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+  .nav__foot { display: block; margin-top: auto; }
+}
+
+/* ---------- Кнопки ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  min-height: var(--btn-h); padding: 0 var(--sp-5); border: 0; border-radius: var(--r-key);
+  background: var(--raised); color: var(--text); font-weight: 600; text-decoration: none; text-align: center; cursor: pointer;
+  transition: background var(--t-fast), transform var(--t-fast); touch-action: manipulation;
+}
+.btn:hover { background: var(--raised-hover); }
+.btn:active { transform: translateY(1px); }
+.btn--primary { background: var(--accent); color: var(--on-accent); }
+.btn--primary:hover { background: var(--accent-hover); }
+.btn--quiet { background: transparent; color: var(--accent); font-weight: var(--fw-medium); padding: 0 var(--sp-3); min-height: var(--tap); }
+.btn--quiet:hover { background: var(--raised); }
+.btn--icon { width: var(--tap); min-height: var(--tap); padding: 0; background: transparent; color: var(--text-2); }
+.btn--icon:hover { background: var(--raised); color: var(--text); }
+.btn--wide { width: 100%; }
+.btn:disabled, .btn[aria-disabled="true"] { background: var(--raised); color: var(--text-3); cursor: default; transform: none; }
+.btn--quiet:disabled { background: transparent; }
+
+/* ---------- Шарик: одно испытание ----------
+   data-r: clean (сплошной), hint (наполовину), solution (кольцо), нет атрибута (точка). */
+.ball { --d: 16px; --c: var(--ball); display: inline-block; flex: none; width: var(--d); height: var(--d); border-radius: 50%; forced-color-adjust: none;
+  background: radial-gradient(circle, var(--line-strong) 0 2.5px, transparent 3px); }
+.ball[data-r] { border: calc(var(--d) * 0.14) solid var(--c); background: transparent; }
+.ball[data-r="clean"] { background: var(--c); }
+.ball[data-r="hint"] { background: linear-gradient(to top, var(--c) 50%, transparent 50%); }
+.ball--boss { --d: 24px; --c: var(--ball-boss); }
+.ball--boss:not([data-r]) { border: 1.5px solid var(--line-strong); background: transparent; }
+.ball--now { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ball--new { animation: ball-drop var(--t-drop) both; }
+@keyframes ball-drop {
+  0% { transform: translateY(calc(var(--drop, 160px) * -1)); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  58% { transform: translateY(0); animation-timing-function: cubic-bezier(0.1, 0.5, 0.5, 1); }
+  76% { transform: translateY(calc(var(--drop, 160px) * -0.09)); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  100% { transform: translateY(0); }
+}
+.balls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); color: var(--text-2); font-size: var(--fs-xs); }
+.legend > * { display: inline-flex; align-items: center; gap: 6px; }
+.legend .ball { --d: 12px; }
+
+/* ---------- Доска Гальтона: карта модулей на экране «Сегодня» ---------- */
+.galton { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); align-items: end; border-bottom: 2px solid var(--line-strong); }
+.galton__col { --d: 17px; display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; padding: var(--sp-3) 0 5px; border-radius: var(--r-key) var(--r-key) 0 0; text-decoration: none; min-height: 100%; }
+.galton__col .ball { --d: inherit; }
+.galton__col .ball--boss { --d: 23px; margin-bottom: 2px; }
+.galton__col:hover { background: var(--raised); }
+.galton__col[aria-current] { background: var(--accent-soft); }
+.galton__names { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); margin-top: var(--sp-2); text-align: center; font-size: var(--fs-xs); line-height: 1.25; color: var(--text-2); }
+.galton__names b { display: block; font-weight: 600; font-size: var(--fs-sm); color: var(--text); }
+.galton__names span { display: none; }
+@media (min-width: 900px) {
+  .galton__col { --d: 22px; }
+  .galton__col .ball--boss { --d: 30px; }
+  .galton__names span { display: block; hyphens: manual; }
+}
+
+/* ---------- Лист и строки ---------- */
+.sheet { background: var(--surface); border-radius: var(--r-sheet); padding: var(--sp-5) var(--sp-4); }
+.rows > li, .row { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-4) 0; border-top: 1px solid var(--line); }
+.rows > li:first-child { border-top: 0; }
+.row__body { flex: 1; min-width: 0; }
+.row__title { font-weight: 600; }
+@media (min-width: 900px) { .sheet { padding: var(--sp-6); } }
+
+/* Главное действие дня */
+.next { display: grid; gap: var(--sp-4); margin-top: var(--sp-5); }
+.next__title { font: 600 var(--fs-xl) / var(--lh-tight) var(--font-read); text-wrap: balance; }
+.next p { margin-top: var(--sp-1); }
+@media (min-width: 900px) { .next { grid-template-columns: 1fr auto; align-items: center; } .next .btn { min-width: 220px; } }
+
+/* Серия дней: неделя */
+.streak { display: flex; align-items: center; gap: var(--sp-3); }
+.streak__days { display: none; gap: 5px; }
+.streak__days i { width: 10px; height: 10px; border-radius: 3px; background: var(--heat-0); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.streak__days i[data-on] { background: var(--ball); box-shadow: none; }
+@media (min-width: 900px) { .streak__days { display: flex; } }
+
+/* ---------- Плитка модуля ---------- */
+.module { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: var(--sp-3); align-items: center; padding: var(--sp-4) 0; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.modules > li:first-child .module { border-top: 0; }
+.module__n { font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--text-2); align-self: start; font-variant-numeric: tabular-nums; }
+.module__title { font-weight: 600; }
+.module__pct { grid-column: 3; grid-row: 1; font-variant-numeric: tabular-nums; font-weight: 600; }
+.module .balls { grid-column: 2 / -1; margin-top: var(--sp-2); }
+.module .ball { --d: 14px; }
+.module .ball--boss { --d: 20px; margin-left: 5px; }
+.module:hover .module__title { text-decoration: underline; text-underline-offset: 0.18em; }
+.module[data-now] .module__n { color: var(--accent); }
+@media (min-width: 900px) {
+  .module { grid-template-columns: 36px minmax(0, 1fr) 210px 5ch; column-gap: var(--sp-4); }
+  .module .balls { grid-column: 3; grid-row: 1; margin: 0; flex-wrap: nowrap; }
+  .module__pct { grid-column: 4; text-align: right; }
+}
+
+/* Полоса освоения: когда шариков слишком много */
+.bar { height: 8px; border-radius: var(--r-round); background: var(--heat-0); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: var(--v, 0%); border-radius: inherit; background: var(--ball); }
+
+/* ---------- Вкладки и сегменты ---------- */
+.tabs { display: flex; justify-content: space-between; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); margin-bottom: var(--sp-5); }
+.tabs a { flex: none; display: flex; align-items: center; min-height: var(--tap); color: var(--text-2); text-decoration: none; font-size: var(--fs-sm); font-weight: var(--fw-medium); border-bottom: 3px solid transparent; letter-spacing: -0.01em; }
+@media (max-width: 899px) { .tabs { margin-inline: -4px; } .tabs a { justify-content: center; min-width: var(--tap); padding-inline: 4px; } }
+.tabs a:hover { color: var(--text); }
+.tabs a[aria-current] { color: var(--text); border-bottom-color: var(--accent); }
+@media (min-width: 900px) { .tabs { justify-content: flex-start; gap: var(--sp-6); } .tabs a { font-size: var(--fs-md); } }
+
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: calc(var(--r-key) + 3px); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); max-width: 100%; }
+.seg button { flex: 1; min-height: var(--tap); padding: 0 var(--sp-3); border: 0; border-radius: var(--r-key); background: transparent; color: var(--text-2); font-size: var(--fs-sm); font-weight: var(--fw-medium); white-space: nowrap; cursor: pointer; font-variant-numeric: tabular-nums; }
+.seg button:hover { color: var(--text); }
+.seg button[aria-checked="true"], .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.seg--wide { display: flex; }
+
+/* ---------- Конспект ---------- */
+.notes { max-width: 880px; padding-block: var(--sp-5); }
+.notes__title { font: 600 var(--fs-2xl) / 1.12 var(--font-read); letter-spacing: -0.01em; text-wrap: balance; }
+.topic { margin-top: var(--sp-7); scroll-margin-top: var(--sp-4); }
+.topic__title { font: 600 1.625rem / 1.2 var(--font-read); text-wrap: balance; }
+.topic__term { color: var(--text-3); font-size: var(--fs-sm); margin-top: 2px; }
+.rule { margin-top: var(--sp-5); font: var(--fw-regular) var(--fs-read) / var(--lh-read) var(--font-read); max-width: var(--w-read); text-wrap: pretty; }
+.rule b { font-weight: 650; }
+.rule a { color: inherit; text-decoration-color: var(--accent); }
+/* Формула и пример — одна карточка: переписываются вместе */
+.fx { margin-top: var(--sp-3); border-radius: var(--r-block); background: var(--sunken); max-width: var(--w-read); }
+.fx__formula, .fx__example { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.fx__formula { padding: var(--sp-4); font-size: 1.1875rem; }
+.fx__example { padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--line); color: var(--text-2); font: var(--fw-regular) 1.0625rem / 1.5 var(--font-read); }
+.fx__example p + * { margin-top: var(--sp-2); color: var(--text); }
+.fx .katex { padding-block: 2px; }
+/* Формула шире экрана: край тает, подсказывая прокрутку. Атрибут ставит JS. */
+.fx [data-overflow="true"] { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+.katex-display { margin: 0 !important; text-align: left !important; }
+.katex-display > .katex { text-align: left !important; white-space: nowrap; }
+.katex { font-size: 1.12em; line-height: 1.2; }
+.notes__end { margin-top: var(--sp-7); }
+@media (min-width: 900px) {
+  .notes { padding: var(--sp-7) var(--sp-7) var(--sp-7) 0; }
+  /* Поля тетради: слева английский термин, справа текст */
+  .notes__head, .topic, .notes__end { display: grid; grid-template-columns: 172px minmax(0, 1fr); }
+  .notes__head > *, .topic > *, .notes__end > * { grid-column: 2; margin-left: var(--sp-5); }
+  .notes__head > .topic__term, .topic > .topic__term { grid-column: 1; grid-row: 1; margin: 0; text-align: right; align-self: baseline; padding: 0 var(--sp-4); }
+  .notes__head > .notes__title, .topic > .topic__title { grid-row: 1; align-self: baseline; }
+  .notes__end > * { justify-self: start; }
+  .notes { background: linear-gradient(var(--line), var(--line)) 172px 0 / 1px 100% no-repeat var(--surface); }
+  .fx__formula { padding: var(--sp-5); font-size: 1.3125rem; }
+  .fx__example { padding-inline: var(--sp-5); }
+}
+
+/* ---------- Задача ---------- */
+.problem { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-width: 720px; margin: 0 auto; }
+.problem__top { display: flex; align-items: center; gap: var(--sp-2); min-height: 52px; padding: 0 var(--sp-4) 0 var(--sp-1); }
+.problem__count { margin-left: auto; font-size: var(--fs-sm); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.problem__top .balls { flex-wrap: nowrap; }
+.problem__top .ball { --d: 14px; --drop: 44px; }
+.problem__top .ball--boss { --d: 20px; }
+.problem__scroll { overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--sp-3) var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-3); }
+.problem__sheet { border-radius: var(--r-sheet); background: var(--surface); padding: var(--sp-4); }
+.problem__text { font: var(--fw-regular) var(--fs-read) / 1.5 var(--font-read); text-wrap: pretty; overflow-x: auto; overflow-y: hidden; }
+.problem__text p + p { margin-top: var(--sp-2); }
+.problem__term { margin-top: var(--sp-2); }
+.problem__dock { padding: var(--sp-2) var(--sp-3) calc(var(--sp-3) + env(safe-area-inset-bottom)); display: grid; gap: var(--sp-2); }
+.problem__help { display: flex; justify-content: space-between; margin: 0 calc(var(--sp-2) * -1); }
+/* Босс: лист перевёрнутой темы (класс .invert), на десктопе условие крупнее */
+.problem__boss { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); font: 600 var(--fs-lg) / 1.2 var(--font-read); }
+.problem__boss .ball { --d: 28px; }
+@media (min-width: 900px) {
+  .problem { height: auto; display: flex; flex-direction: column; gap: var(--sp-3); }
+  .problem__top { padding: 0; }
+  .problem__scroll { overflow: visible; padding: 0; display: contents; }
+  .problem__sheet { padding: var(--sp-6); order: 1; }
+  .problem__dock { padding: 0; order: 2; gap: var(--sp-3); }
+  .problem .feedback { order: 3; }
+  .problem__help { justify-content: flex-start; gap: var(--sp-2); margin: 0; }
+  .problem--boss .problem__sheet { padding: var(--sp-7) var(--sp-6); }
+  .problem--boss .problem__text { font-size: 1.5rem; }
+}
+
+/* Телефон с панелями браузера: видимая высота около 660px */
+@media (max-height: 720px) and (max-width: 899px) {
+  .problem__sheet { padding: var(--sp-3) var(--sp-4); }
+  .problem__text { font-size: 1.125rem; line-height: 1.42; }
+  .problem__term { margin-top: 2px; }
+}
+/* Низкий экран (маленький телефон, альбомная): прокручивается вся страница */
+@media (max-height: 620px) and (max-width: 899px) {
+  .problem { height: auto; min-height: 100dvh; }
+  .problem__scroll { overflow: visible; }
+}
+
+/* ---------- Поле ответа: сверху предпросмотр, снизу ввод ---------- */
+.answer { border-radius: var(--r-block); background: var(--sunken); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.answer:focus-within { box-shadow: inset 0 0 0 2.5px var(--accent); }
+.answer__preview { display: flex; align-items: center; min-height: 62px; padding: 6px var(--sp-4); overflow-x: auto; overflow-y: hidden; font-size: 1.0625rem; color: var(--text); }
+.answer__preview .icon { width: 18px; height: 18px; margin-right: var(--sp-2); }
+.answer[data-state="empty"] .answer__preview { color: var(--text-3); font-size: var(--fs-sm); }
+.answer[data-state="unreadable"] .answer__preview { color: var(--warn); font-size: var(--fs-sm); }
+.answer__input { display: block; width: 100%; height: var(--tap); padding: 0 var(--sp-4); border: 0; border-top: 1px solid var(--line); background: transparent; font-size: 1.125rem; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; outline: 0; }
+.answer__input::placeholder { color: var(--text-3); letter-spacing: 0; opacity: 1; }
+.answer[data-state="rough"] { box-shadow: inset 0 0 0 2px var(--warn); }
+.answer[data-state="wrong"] { box-shadow: inset 0 0 0 2px var(--wrong); }
+.answer[data-state="correct"] { box-shadow: inset 0 0 0 2px var(--correct); }
+@media (min-width: 900px) {
+  .answer { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .answer__input { order: -1; height: 72px; border: 0; border-right: 1px solid var(--line); font-size: 1.25rem; }
+  .answer__preview { min-height: 72px; font-size: 1.25rem; }
+}
+
+/* ---------- Клавиатура ---------- */
+.keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.key { display: grid; place-items: center; min-height: var(--key-h); padding: 0; border: 0; border-radius: var(--r-key); background: var(--raised); color: var(--text); font-size: 1.1875rem; font-weight: var(--fw-medium); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.key:hover { background: var(--raised-hover); }
+.key:active { background: var(--accent-soft); }
+.key--op { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); }
+.key--op:hover { color: var(--text); }
+.key--2 { grid-column: span 2; }
+.key .katex { font-size: 1em; }
+.key__frac { display: grid; justify-items: center; gap: 3px; }
+.key__frac i { width: 11px; height: 9px; border: 1.6px solid currentColor; border-radius: 2px; }
+.key__frac::before { content: ""; order: 1; width: 18px; height: 1.8px; background: currentColor; }
+.key__frac i:last-child { order: 2; }
+.problem[data-keys="closed"] .keys { display: none; }
+@media (min-width: 900px) {
+  /* На ноутбуке печатают руками: остаются только знаки, которых нет на клавиатуре */
+  .problem .keys { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .problem .key { min-width: 52px; min-height: var(--tap); padding: 0 var(--sp-3); }
+  .problem .key--phone { display: none; }
+}
+/* Цифровая клавиатура устного счёта */
+.keys--num { grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 420px; width: 100%; margin: 0 auto; }
+.keys--num .key { min-height: 60px; font-size: 1.5rem; }
+@media (min-width: 900px) { .keys--num { display: none; } }
+
+/* ---------- Обратная связь ---------- */
+.feedback { --c: var(--text); --bgc: var(--raised); display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); padding: var(--sp-4); border-radius: var(--r-block); background: var(--bgc); color: var(--text); }
+.feedback > .icon { width: 24px; height: 24px; color: var(--c); stroke-width: 2.4; }
+.feedback__title { color: var(--c); font-weight: 600; align-self: center; }
+.feedback__body { grid-column: 2; font: var(--fw-regular) 1.0625rem / 1.5 var(--font-read); display: grid; gap: var(--sp-2); min-width: 0; }
+.feedback__body .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 2px; }
+.feedback[data-kind="correct"] { --c: var(--correct); --bgc: var(--correct-soft); }
+.feedback[data-kind="wrong"] { --c: var(--wrong); --bgc: var(--wrong-soft); }
+.feedback[data-kind="rough"] { --c: var(--warn); --bgc: var(--warn-soft); }
+.feedback[data-kind="solution"] { --bgc: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.feedback[data-kind="solution"] .feedback__body { grid-column: 1 / -1; }
+.feedback__sep { border: 0; border-top: 1px solid var(--line-strong); margin: var(--sp-1) 0; opacity: 0.5; }
+
+/* ---------- Симуляция ---------- */
+.sim { display: grid; gap: var(--sp-4); }
+.sim__lead { font: var(--fw-regular) var(--fs-read) / 1.5 var(--font-read); max-width: 62ch; text-wrap: pretty; }
+.sim__stage { background: var(--surface); border-radius: var(--r-sheet); padding: var(--sp-4); min-width: 0; }
+.sim__plot { position: relative; height: 210px; }
+.sim__plot canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+.sim__tip { position: absolute; top: 0; left: 0; pointer-events: none; padding: 6px 10px; border-radius: var(--r-key); background: var(--raised); color: var(--text); font-size: var(--fs-xs); box-shadow: var(--shadow-float); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sim__axis { color: var(--text-3); font-size: var(--fs-xs); }
+.sim__panel { display: grid; gap: var(--sp-4); align-content: start; }
+.sim__buttons { display: flex; gap: var(--sp-2); }
+.sim__panel .sim__buttons { order: -1; } /* на телефоне «Запустить» сразу под графиком */
+.sim__buttons .btn--primary { flex: 1; }
+@media (min-width: 900px) {
+  .sim { grid-template-columns: minmax(0, 1fr) 300px; gap: var(--sp-5) var(--sp-6); }
+  .sim__lead { grid-column: 1 / -1; }
+  .sim__stage { padding: var(--sp-5); }
+  .sim__plot { height: 380px; }
+  .sim__panel .sim__buttons { order: 0; }
+}
+
+/* Теория и эксперимент: легенда и показания сразу */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-1) var(--sp-5); margin-bottom: var(--sp-4); }
+.compare dt { display: flex; align-items: center; gap: var(--sp-2); color: var(--text-2); font-size: var(--fs-sm); }
+.compare dd { font-size: var(--fs-xl); font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.compare > div:nth-child(n + 3) dd { font-size: var(--fs-lg); }
+.compare__key { flex: none; width: 20px; height: 3px; border-radius: 2px; background: var(--chart-theory); }
+.compare__key--exp { height: 10px; width: 20px; border-radius: 0; background: var(--chart-exp); clip-path: polygon(0 75%, 25% 10%, 45% 70%, 70% 25%, 100% 45%, 100% 75%, 70% 55%, 45% 100%, 25% 42%, 0 100%); }
+@media (min-width: 900px) { .compare { grid-template-columns: repeat(4, auto); justify-content: start; gap: var(--sp-7); } .compare > div:nth-child(n + 3) dd { font-size: var(--fs-xl); font-weight: var(--fw-regular); } }
+
+/* Ползунок */
+.slider { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+.slider label { color: var(--text-2); font-size: var(--fs-sm); }
+.slider output { font-size: var(--fs-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.slider input { grid-column: 1 / -1; appearance: none; -webkit-appearance: none; width: 100%; height: var(--tap); margin: 0; background: transparent; cursor: pointer; --track: linear-gradient(to right, var(--accent) var(--v, 50%), var(--line-strong) var(--v, 50%)); }
+.slider input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--track); }
+.slider input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--track); }
+.slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -11px; border-radius: 50%; background: var(--accent); border: 4px solid var(--bg); }
+.slider input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 4px solid var(--bg); }
+.slider input:focus-visible { outline-offset: -4px; }
+
+/* ---------- Устный счёт ---------- */
+.drill { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; max-width: 720px; margin: 0 auto; padding: 0 var(--sp-3) calc(var(--sp-3) + env(safe-area-inset-bottom)); }
+.drill__top { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; }
+.drill__score { margin-left: auto; color: var(--text-2); }
+.drill__score b { font-size: var(--fs-lg); color: var(--text); font-variant-numeric: tabular-nums; }
+.drill__stage { display: grid; align-content: center; justify-items: center; gap: var(--sp-4); padding: var(--sp-4) 0; }
+.drill__expr { font: 500 var(--fs-drill) / 1.05 var(--font-ui); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.drill__input { width: min(100%, 320px); height: 76px; text-align: center; font-size: 2.5rem; font-weight: 500; font-variant-numeric: tabular-nums; border: 0; border-bottom: 3px solid var(--line-strong); border-radius: 0; background: transparent; outline: 0; }
+.drill__input:focus { border-bottom-color: var(--accent); }
+.drill__input[data-state="correct"] { border-bottom-color: var(--correct); }
+.drill__setup { display: grid; gap: var(--sp-5); }
+.drill__setup h2 { font-size: var(--fs-md); font-weight: 600; margin-bottom: var(--sp-2); }
+@media (min-width: 900px) { .drill { min-height: calc(100dvh - var(--sp-7)); padding: 0; } }
+/* Варианты ответа, режим 80 за 8 минут */
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); width: 100%; max-width: 480px; margin: 0 auto; }
+.choices .btn { min-height: 72px; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+
+/* Таймер */
+.timer { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.timer__bar { width: 92px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.timer__bar i { display: block; height: 100%; width: var(--v, 100%); background: var(--accent); }
+.timer[data-low] { color: var(--warn); }
+.timer[data-low] .timer__bar i { background: var(--warn); }
+
+/* Итог: одно большое число */
+.result { display: grid; gap: var(--sp-5); }
+.result__main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--sp-4); }
+.result__value { font-size: 6rem; font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
+/* Попытки столбиком точек: рекорд — полая линия сверху */
+.attempts { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 120px; border-bottom: 2px solid var(--line-strong); }
+.attempts i { flex: 1; max-width: 24px; height: var(--h); border-radius: 4px 4px 0 0; background: var(--chart-exp); opacity: 0.55; }
+.attempts i:last-of-type { opacity: 1; }
+
+/* Итог раздела: чисто, с подсказкой, с решением */
+.tally { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); }
+.tally > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--sp-1); }
+.tally dt { color: var(--text-2); font-size: var(--fs-sm); }
+.tally dd { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-2xl); font-weight: 600; line-height: 1.1; }
+.tally .ball { --d: 22px; }
+
+/* ---------- Таблица ---------- */
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table th { text-align: left; font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text-2); padding: var(--sp-2) var(--sp-3) var(--sp-2) 0; }
+.table td { padding: var(--sp-3) var(--sp-3) var(--sp-3) 0; border-top: 1px solid var(--line); }
+.table .n { text-align: right; padding-right: 0; }
+
+/* ---------- Календарь занятий ---------- */
+.cal { display: grid; grid-template-columns: auto repeat(12, minmax(0, 28px)); grid-template-rows: auto repeat(7, auto); grid-auto-flow: column; gap: 4px; justify-content: start; font-size: var(--fs-xs); color: var(--text-3); }
+.cal__d { aspect-ratio: 1; border-radius: 5px; background: var(--heat-0); }
+.cal__d[data-l="1"] { background: var(--heat-1); }
+.cal__d[data-l="2"] { background: var(--heat-2); }
+.cal__d[data-l="3"] { background: var(--heat-3); }
+.cal__d[data-today] { outline: 2px solid var(--text); outline-offset: 1px; }
+.cal__d[data-future] { background: transparent; }
+.cal__w { padding-right: 6px; align-self: center; line-height: 1; }
+.cal__m { white-space: nowrap; width: 0; }
+.cal__scale { display: inline-flex; gap: 3px; }
+.cal__scale i { width: 14px; height: 14px; border-radius: 4px; }
+
+/* ---------- Переключатель-чип, пустой экран, тост ---------- */
+.chip { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); padding: 0 var(--sp-4); border: 0; border-radius: var(--r-key); background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--text-2); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); color: var(--text); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.empty { display: grid; gap: var(--sp-3); justify-items: start; padding: var(--sp-5) 0; color: var(--text-2); max-width: 46ch; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + var(--sp-4)); translate: -50% 0; z-index: 20; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-key); background: var(--text); color: var(--bg); box-shadow: var(--shadow-float); }

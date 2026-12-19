@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Устный счёт</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/golos-text@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5/opsz.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<link rel="stylesheet" href="mock.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script src="mock.js"></script>
+</head>
+<body>
+<div class="mockbar" id="mb"><button data-s="setup">Настройка</button><button data-s="game">Игра</button><button data-s="low">Мало времени</button><button data-s="choice">80 за 8 минут</button><button data-s="result">Результат</button></div>
+<div class="app" id="app"><nav class="nav" aria-label="Основная"></nav><main class="app__main" id="m"></main></div>
+<script>
+mountNav('drill');
+const keys=['7','8','9','4','5','6','1','2','3','−','0','back'].map(k=>`<button type="button" class="key${/\d/.test(k)?'':' key--op'}"${k==='back'?' aria-label="Стереть"':''}>${k==='back'?icon('back'):k}</button>`).join('');
+const top_=(time,v,score,low)=>`<header class="drill__top"><button class="btn btn--icon" aria-label="Закончить">${icon('close')}</button><span class="timer" role="timer"${low?' data-low':''}>${time}<span class="timer__bar"><i style="--v:${v}%"></i></span></span><span class="drill__score">${score}</span></header>`;
+const radios=(id,a,on)=>`<div class="seg seg--wide" role="radiogroup" aria-labelledby="${id}">${a.map((t,i)=>`<button role="radio" aria-checked="${i===on}">${t}</button>`).join('')}</div>`;
+const att=[24,27,26,31,30,33,35,34,38,37,43,39,41,46];
+const V={
+setup:`<div class="page" style="max-width:560px"><header class="page__head"><div><h1 class="page__title">Устный счёт</h1><p class="term" lang="en">mental math</p></div></header>
+<div class="drill__setup"><div><h2 id="a">Режим</h2>${radios('a',['На скорость','80 за 8 минут'],0)}<p class="muted" style="margin-top:var(--sp-2)">Реши как можно больше, пока идёт время. Ошибки не штрафуются, но пример не сменится, пока ответ неверный.</p></div>
+<div><h2 id="b">Время</h2>${radios('b',['1 мин','2 мин','5 мин'],1)}</div>
+<div><h2>Действия</h2><div class="chips">${['+ сложение','− вычитание','× умножение','÷ деление','% проценты'].map((t,i)=>`<button class="chip" aria-pressed="${i<4}">${t}</button>`).join('')}</div></div>
+<div><button class="btn btn--primary btn--wide">Начать</button><p class="muted" style="margin-top:var(--sp-3);text-align:center">Рекорд на 2 минуты: 43</p></div></div></div>`,
+game:`<div class="drill">${top_('1:17',64,'<b>14</b> решено')}<div class="drill__stage"><div class="drill__expr">47 × 86</div><input class="drill__input" aria-label="Ответ" inputmode="none" value="404"></div><div class="keys keys--num">${keys}</div></div>`,
+low:`<div class="drill">${top_('0:08',7,'<b>39</b> решено',1)}<div class="drill__stage"><div class="drill__expr">312 ÷ 8</div><input class="drill__input" aria-label="Ответ" inputmode="none" value=""></div><div class="keys keys--num">${keys}</div></div>`,
+choice:`<div class="drill">${top_('5:36',70,'<b>23</b> из 80')}<div class="drill__stage"><div class="drill__expr">0,15 × 240</div><p class="muted">Верно +1, ошибка −1</p></div><div class="choices">${[3.6,36,38,360].map(x=>`<button class="btn">${String(x).replace('.',',')}</button>`).join('')}</div></div>`,
+result:`<div class="page" style="max-width:640px"><header class="page__head"><h1 class="page__title">Время вышло</h1></header><div class="result">
+<div><div class="result__main"><span class="result__value">46</span><span style="font-size:var(--fs-lg)">решено за 2 минуты</span></div><p class="muted" style="margin-top:var(--sp-2)">Новый рекорд, прошлый был 43. В среднем 2,6 секунды на пример.</p></div>
+<section><h2 class="h2">Последние 14 попыток</h2><div class="attempts" role="img" aria-label="Результаты попыток: ${att.join(', ')}">${att.map(x=>`<i style="--h:${x/46*100}%"></i>`).join('')}</div><div class="num muted" style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-top:4px;max-width:414px"><span>первая: 24</span><span>сейчас: 46</span></div></section>
+<section><h2 class="h2">Дольше всего</h2><table class="table"><tbody><tr><td>47 × 86 = 4042</td><td class="n">9,2 с</td></tr><tr><td>312 ÷ 8 = 39</td><td class="n">6,8 с</td></tr><tr><td>503 − 278 = 225</td><td class="n">5,1 с</td></tr></tbody></table></section>
+<div class="sim__buttons"><button class="btn btn--primary">Ещё раз</button><button class="btn">Настроить</button></div></div></div>`};
+function show(k){const f=['game','low','choice'].includes(k);document.getElementById('app').className='app'+(f?' app--focus':'');document.getElementById('m').innerHTML=V[k];document.querySelectorAll('#mb button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));const i=document.querySelector('.drill__input');i&&(i.focus(),i.setSelectionRange(9,9));}
+document.getElementById('mb').onclick=e=>e.target.dataset.s&&show(e.target.dataset.s);show(q.get('state')||'setup');
+</script>
+</body>
+</html>

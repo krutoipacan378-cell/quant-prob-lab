@@ -1,0 +1,144 @@
+// Сквозная проверка собранного сайта в Chrome: npm run build && npm run e2e
+// Другой адрес: node scripts/e2e.mjs https://…  Снимки: design/reviews/shots/app-*.png
+import assert from 'node:assert/strict'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import puppeteer from 'puppeteer-core'
+import { preview } from 'vite'
+import { approx } from '../src/engine/expr.ts'
+import { instantiate } from '../src/engine/problem.ts'
+import { loadModules } from './load-content.mjs'
+
+const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync)
+const server = process.argv[2] ? null : await preview({ preview: { port: 5189 } })
+const url = process.argv[2] ?? 'http://localhost:5189/'
+const shots = fileURLToPath(new URL('../design/reviews/shots/', import.meta.url))
+mkdirSync(shots, { recursive: true })
+const browser = await puppeteer.launch({ executablePath: chrome, headless: true })
+const errors = []
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const KEY = 'quant-prob-lab'
+
+async function open(w, h, touch = false) {
+  const ctx = await browser.createBrowserContext()
+  const page = await ctx.newPage()
+  await page.setViewport({ width: w, height: h, deviceScaleFactor: touch ? 2 : 1, hasTouch: touch, isMobile: touch })
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  page.on('pageerror', (e) => errors.push(String(e)))
+  page.on('requestfailed', (r) => errors.push(`${r.url()} ${r.failure()?.errorText}`))
+  await page.goto(url, { waitUntil: 'networkidle0' })
+  return page
+}
+const go = async (page, hash) => { await page.evaluate((h) => { location.hash = h }, hash); await wait(350) }
+const text = (page, sel = 'body') => page.$eval(sel, (e) => e.innerText)
+const click = async (page, label) => {
+  const ok = await page.evaluate((t) => { const b = [...document.querySelectorAll('button, a')].find((e) => e.innerText.trim() === t && !e.disabled); b?.click(); return Boolean(b) }, label)
+  assert(ok, `нет кнопки «${label}» на ${page.url()}`)
+  await wait(150)
+}
+const state = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}'), KEY)
+const answer = async (page, v) => { await page.$eval('.answer__input', (e) => e.select()); await page.type('.answer__input', v); await page.keyboard.press('Enter'); await wait(120) }
+const noSideScroll = async (page, name) => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: страница едет вбок`)
+const step = (s) => console.log('✓', s)
+
+try {
+  const modules = loadModules()
+  const page = await open(1280, 900)
+  assert.match(await text(page), /Серия начнётся сегодня/); step('первый день')
+  await click(page, 'Открыть конспект')
+  assert.equal(await page.$$eval('.katex-error', (e) => e.length), 0)
+  await click(page, 'Конспект записан, к симуляции')
+  assert.match(page.url(), /#\/m\/0\/sim/); step('конспект')
+
+  for (const tab of await page.$$eval('.page > div .seg button', (b) => b.map((x) => x.innerText))) {
+    await click(page, tab); await click(page, 'Запустить')
+    await page.waitForFunction(() => /10.?000/.test([...document.querySelectorAll('.compare dd')][3].innerText), { timeout: 15000 })
+    const [t, e] = await page.$$eval('.compare dd', (d) => d.map((x) => +x.innerText))
+    assert(Math.abs(t - e) < 0.1 * t, `${tab}: теория ${t}, опыт ${e}`)
+  }
+  step('симуляции сходятся с теорией')
+
+  // практика каждого модуля: 1-я задача чисто, 2-я с ошибкой, 3-я с решением, дальше чисто
+  for (const [n, m] of modules.entries()) {
+    await go(page, `#/m/${n}/practice`)
+    const list = m.problems.filter((p) => !p.boss)
+    for (const [i, p] of list.entries()) {
+      const q = instantiate(p)
+      assert.match(await text(page, '.problem__count'), new RegExp(`^${i + 1} из ${list.length}`))
+      if (i === 0 && n === 0) {
+        await answer(page, '1/'); assert.equal(await page.$eval('.answer', (e) => e.dataset.state), 'unreadable')
+        assert.equal(await page.$('.feedback'), null)
+      }
+      if (i === 1) {
+        await answer(page, approx(q.value.x + 12345.678, 9))
+        assert.match(await text(page, '.feedback'), /Неверно/)
+      }
+      if (i === 2) { await click(page, 'Покажи решение'); await click(page, 'Следующая задача'); continue }
+      await answer(page, approx(q.value.x, 12))
+      assert.match(await text(page, '.feedback'), /Верно/, `${p.id}: верный ответ не принят`)
+      if (i === 0) await wait(1900) // следующая задача открывается сама
+      else { await page.keyboard.press('Enter'); await wait(120) }
+    }
+    assert.match(await text(page), /пройдена/)
+    await click(page, 'К боссу')
+    await answer(page, approx(instantiate(m.problems.find((p) => p.boss)).value.x, 12))
+    assert.match(await text(page, '.feedback'), /Верно/); await page.keyboard.press('Enter'); await wait(200)
+    assert.match(page.url(), new RegExp(`#/m/${n}/summary`))
+    const s = await state(page)
+    const qual = (i) => s.solved[list[i].id].quality
+    assert.deepEqual([qual(0), qual(1), qual(2), qual(3)], ['clean', 'hinted', 'shown', 'clean'])
+    assert.equal(s.srs[list[0].id], undefined); assert(s.srs[list[1].id] && s.srs[list[2].id])
+    step(`модуль ${n}: практика, босс, сводка`)
+  }
+
+  // повторение: сдвигаем срок на сегодня
+  await page.evaluate((k) => { const s = JSON.parse(localStorage.getItem(k)); for (const c of Object.values(s.srs)) c.due = '2020-01-01'; localStorage.setItem(k, JSON.stringify(s)) }, KEY)
+  await page.reload({ waitUntil: 'networkidle0' })
+  const due = Object.keys((await state(page)).srs)
+  await go(page, '#/review/go')
+  const all = modules.flatMap((m) => m.problems)
+  const first = due.sort()[0]
+  await answer(page, approx(instantiate(all.find((p) => p.id === first), 1).value.x, 12))
+  assert.match(await text(page, '.feedback'), /Верно/)
+  await wait(100)
+  assert.equal((await state(page)).srs[first].step, 1); step('повторение с новыми числами')
+
+  // экспорт и импорт
+  const saved = await state(page)
+  const f = join(tmpdir(), 'qpl-progress.json'); writeFileSync(f, JSON.stringify(saved))
+  const bad = join(tmpdir(), 'qpl-bad.json'); writeFileSync(bad, '{"a":1}')
+  const fresh = await open(1280, 900)
+  await go(fresh, '#/progress')
+  const input = await fresh.$('input[type=file]')
+  await input.uploadFile(bad); await wait(200)
+  assert.match(await text(fresh), /Это не файл прогресса/)
+  await input.uploadFile(f); await wait(300)
+  assert.deepEqual(await state(fresh), saved); step('импорт прогресса')
+
+  // все экраны: телефон и ноутбук, обе темы
+  const screens = { today: '#/', modules: '#/modules', review: '#/review', progress: '#/progress', notes: '#/m/0/notes', sim: '#/m/0/sim', problem: '#/m/0/practice/3', boss: '#/m/0/boss', summary: '#/m/0/summary' }
+  for (const [w, h, touch] of [[375, 812, true], [1280, 900, false]]) for (const theme of ['dark', 'light']) {
+    const pg = await open(w, h, touch)
+    await pg.evaluate((k, s) => localStorage.setItem(k, s), KEY, JSON.stringify({ ...saved, settings: { theme } }))
+    await pg.reload({ waitUntil: 'networkidle0' })
+    for (const [name, hash] of Object.entries(screens)) {
+      await go(pg, hash)
+      if (name === 'sim') { await click(pg, 'Запустить'); await wait(3000) }
+      await noSideScroll(pg, `${name} ${w}`)
+      await pg.screenshot({ path: `${shots}app-${name}-${w}-${theme}.png`, fullPage: name !== 'problem' && name !== 'boss' })
+    }
+    if (touch) { // ввод своей клавиатурой, условие и кнопка на одном экране
+      await go(pg, '#/m/0/practice/1')
+      for (const k of ['C(', '5', ',', '2', ')', '/', '4']) await pg.tap(`.key[data-v="${k}"]`)
+      assert.equal(await pg.$eval('.answer__input', (e) => e.value), 'C(5,2)/4')
+      const box = await (await pg.$('.problem__dock button[type=submit]')).boundingBox()
+      assert(box.y + box.height <= h, 'кнопка «Проверить» ниже экрана')
+      await pg.screenshot({ path: `${shots}app-keys-${w}-${theme}.png` })
+    }
+  }
+  step('экраны на 375 и 1280 в обеих темах')
+  assert.deepEqual(errors, []); step('консоль без ошибок')
+} finally { await browser.close(); await server?.close() }
+process.exit(0)

@@ -1,0 +1,161 @@
+/* Quant Prob Lab — токены. Единственный источник значений.
+   Тёмная тема («доска») по умолчанию, светлая («тетрадь») через data-theme="light" на <html>.
+   Класс .invert переворачивает тему внутри одного блока: так выглядит лист босса.
+   Контраст проверяет design/contrast.mjs. */
+
+:root {
+  /* Шрифты: @fontsource-variable/source-serif-4 (opsz.css), @fontsource-variable/golos-text */
+  --font-read: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif; /* конспект и условия */
+  --font-ui: "Golos Text Variable", "Golos Text", system-ui, sans-serif;     /* всё остальное */
+
+  /* Кегли */
+  --fs-xs: 0.8125rem;  /* 13: подписи осей, легенда */
+  --fs-sm: 0.9375rem;  /* 15: вторичный текст, вкладки */
+  --fs-md: 1rem;       /* 16: интерфейс */
+  --fs-read: 1.1875rem;/* 19: конспект и условие задачи */
+  --fs-lg: 1.375rem;   /* 22: подзаголовок */
+  --fs-xl: 1.75rem;    /* 28: заголовок экрана */
+  --fs-2xl: 2.25rem;   /* 36: заголовок темы на десктопе, числа в сводке */
+  --fs-drill: clamp(3.5rem, 17vw, 7rem); /* пример в устном счёте */
+  --lh-tight: 1.2;
+  --lh-ui: 1.45;
+  --lh-read: 1.6;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 650;
+
+  /* Отступы, шаг 4 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 72px;
+
+  /* Радиусы: чем крупнее предмет, тем спокойнее угол */
+  --r-key: 8px;     /* клавиши, поля, кнопки */
+  --r-block: 10px;  /* формула, обратная связь */
+  --r-sheet: 16px;  /* лист: условие, конспект, панель */
+  --r-round: 999px; /* шарики, ползунок */
+
+  /* Размеры */
+  --tap: 44px;
+  --btn-h: 48px;
+  --key-h: 46px;
+  --nav-w: 216px;
+  --nav-h: 60px;
+  --w-read: 660px;   /* колонка чтения */
+  --w-page: 1040px;  /* содержимое экрана */
+
+  /* Движение */
+  --t-fast: 120ms;   /* нажатие, наведение */
+  --t-base: 200ms;   /* смена состояния */
+  --t-drop: 520ms;   /* падение шарика */
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+/* Тёмная: школьная доска */
+:root,
+[data-theme="dark"],
+[data-theme="light"] .invert {
+  color-scheme: dark;
+  --bg: #12211b;
+  --surface: #1a2c25;
+  --raised: #263b32;        /* кнопки, клавиши */
+  --raised-hover: #2f473d;
+  --sunken: #14241d;        /* формула, поле ввода */
+  --line: #33493f;          /* декоративная линия */
+  --line-strong: #75907f;   /* граница поля, пустой шарик: не ниже 3:1 */
+
+  --text: #edf2e9;
+  --text-2: #bccabf;
+  --text-3: #9aada1;
+
+  --accent: #93c3ff;        /* голубой мел: действия, ссылки, выбранное */
+  --accent-hover: #b2d4ff;
+  --on-accent: #0b2038;
+  --accent-soft: #223d4a;   /* фон выбранного */
+  --focus: #ffffff;
+
+  --correct: #86dba2;
+  --correct-soft: #1d4030;
+  --wrong: #ffa39c;
+  --wrong-soft: #472c2c;
+  --warn: #f1d47a;
+  --warn-soft: #41391f;
+
+  --ball: #f0a15c;          /* шарик: решённая задача */
+  --ball-boss: #edf2e9;
+
+  --heat-0: #22352d;
+  --heat-1: #5c4a33;
+  --heat-2: #a3713f;
+  --heat-3: #f0a15c;
+
+  /* Графики */
+  --chart-theory: #5a9ce6;  /* теория, всегда сплошная гладкая линия */
+  --chart-exp: #dd7f34;     /* эксперимент, всегда столбцы, точки или ломаная */
+  --chart-3: #43b581;
+  --chart-4: #b85a8e;
+  --chart-grid: #2c4137;
+  --chart-axis: #9aada1;
+
+  --shadow-float: 0 10px 28px rgb(4 12 8 / 0.5);
+}
+
+/* Светлая: тетрадь, зелёная обложка и белый лист */
+[data-theme="light"],
+:root:not([data-theme="light"]) .invert {
+  color-scheme: light;
+  --bg: #dce6da;
+  --surface: #fbfdfa;
+  --raised: #e9f0e7;
+  --raised-hover: #dde7db;
+  --sunken: #f0f5ee;
+  --line: #cbd7c9;
+  --line-strong: #718577;
+
+  --text: #16241c;
+  --text-2: #3f5147;
+  --text-3: #526459;
+
+  --accent: #1f4f9e;        /* синяя ручка */
+  --accent-hover: #173f82;
+  --on-accent: #ffffff;
+  --accent-soft: #dde8f7;
+  --focus: #16241c;
+
+  --correct: #17633a;
+  --correct-soft: #dcf0e1;
+  --wrong: #a82336;
+  --wrong-soft: #fae3e2;
+  --warn: #6e5000;
+  --warn-soft: #f7ecc8;
+
+  --ball: #cc5f12;
+  --ball-boss: #16241c;
+
+  --heat-0: #e3ebe1;
+  --heat-1: #f3cfae;
+  --heat-2: #e39a5c;
+  --heat-3: #cc5f12;
+
+  --chart-theory: #2563b8;
+  --chart-exp: #cc5f12;
+  --chart-3: #1c9e6f;
+  --chart-4: #8a2f62;
+  --chart-grid: #dfe7dd;
+  --chart-axis: #526459;
+
+  --shadow-float: 0 10px 28px rgb(22 36 28 / 0.16);
+}
+
+@media (min-width: 900px) {
+  :root { --fs-read: 1.25rem; --fs-xl: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-base: 0ms; --t-drop: 0ms; }
+}
