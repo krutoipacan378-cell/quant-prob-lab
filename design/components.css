@@ -120,20 +120,20 @@ a:hover { text-decoration-thickness: 2px; }
 /* ---------- Сегодня: симуляция во всю ширину и одна кнопка ---------- */
 .hero { display: grid; min-height: min(620px, 78dvh); }
 .hero::after, .cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
-.hero::after { background: linear-gradient(to top, var(--stage) 12%, rgb(8 11 18 / 0.72) 38%, transparent 62%); }
-.hero__in { position: relative; z-index: 1; align-self: end; padding: var(--sp-5) var(--gutter); }
+.hero__in { position: relative; z-index: 1; align-self: end; padding: 72px var(--gutter) var(--sp-5); background: linear-gradient(to top, rgb(8 11 18 / 0.86) calc(100% - 72px), transparent); }
 .hero__title { font: var(--fw-display) var(--fs-hero) / 1.02 var(--font-display); letter-spacing: -0.05em; margin-top: var(--sp-2); margin-left: -0.04em; text-wrap: balance; hyphens: manual; }
 .hero__next { font: var(--fw-regular) var(--fs-read) / 1.4 var(--font-read); margin-top: var(--sp-3); text-wrap: pretty; }
 .hero__act { display: grid; gap: var(--sp-3); margin-top: var(--sp-4); }
 @media (min-width: 900px) {
   .hero { min-height: clamp(460px, 65dvh, 820px); margin-top: calc(var(--top-h) * -1); padding-top: var(--top-h); }
-  .hero::after { background: linear-gradient(to right, rgb(8 11 18 / 0.9) 0, rgb(8 11 18 / 0.62) 36%, transparent 60%); }
-  .hero__in { width: 100%; max-width: calc(var(--w-page) + 2 * var(--gutter)); margin: 0 auto; padding-bottom: 44px; }
+  .hero::after { background: linear-gradient(to bottom, rgb(8 11 18 / 0.7) 0, transparent 110px), linear-gradient(to right, rgb(8 11 18 / 0.92) 0, rgb(8 11 18 / 0.86) calc(50% - 60px), transparent calc(50% + 200px)); }
+  .hero__in { width: 100%; max-width: calc(var(--w-page) + 2 * var(--gutter)); margin: 0 auto; padding-bottom: 44px; background: none; }
   .hero__title { max-width: 9em; }
-  .hero__next { font-size: 1.375rem; }
+  .hero__next { font-size: 1.375rem; max-width: min(46vw, 620px); }
   .hero__act { display: flex; align-items: center; gap: var(--sp-5); margin-top: var(--sp-5); }
   .hero__act .btn { min-width: 200px; }
 }
+@media (min-width: 900px) and (max-width: 1199px) { .hero__act { flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); max-width: 46vw; } }
 
 .today__bar { display: grid; gap: var(--sp-3); }
 .today__review { display: flex; align-items: center; gap: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
@@ -163,7 +163,7 @@ a.shelf__item:hover .shelf__art::after, .shelf__item[aria-current] .shelf__art::
 a.wall__item:hover::after { box-shadow: inset 0 0 0 2px #7ea6ff; }
 .wall__item .field { transition: scale 600ms var(--ease); }
 a.wall__item:hover .field { scale: 1.05; }
-.wall__text { position: relative; z-index: 1; width: 100%; padding: 40px var(--sp-3) var(--sp-3); background: linear-gradient(to top, rgb(8 11 18 / 0.94) 40%, transparent); }
+.wall__text { position: relative; z-index: 1; width: 100%; padding: 40px var(--sp-3) var(--sp-3); background: linear-gradient(to top, rgb(8 11 18 / 0.88) calc(100% - 40px), transparent); }
 .wall__title { display: block; font: var(--fw-medium) 1.0625rem / 1.2 var(--font-display); letter-spacing: -0.02em; hyphens: manual; }
 .wall__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-3); margin-top: 4px; font-size: var(--fs-xs); color: #c3cad8; font-variant-numeric: tabular-nums; }
 @media (min-width: 900px) {
@@ -186,7 +186,7 @@ a.wall__item:hover .field { scale: 1.05; }
 .tabs a:hover, .tabs a[aria-current] { color: var(--text); }
 .tabs a:focus-visible { outline-offset: -4px; }
 .tabs a[aria-current]::after { content: ""; position: absolute; left: 7px; right: 7px; bottom: 0; height: 3px; background: #7ea6ff; }
-@media (max-width: 360px) { .tabs a { font-size: var(--fs-xs); padding: 0 6px; } }
+@media (max-width: 370px) { .tabs { margin-inline: -8px; } .tabs a { font-size: 0.75rem; padding: 0 4px; letter-spacing: -0.02em; } .tabs a[aria-current]::after { left: 4px; right: 4px; } }
 @media (min-width: 900px) {
   .cover { margin-top: calc(var(--top-h) * -1); padding-top: var(--top-h); }
   .cover__in { padding-top: 32px; }
@@ -208,13 +208,15 @@ a.wall__item:hover .field { scale: 1.05; }
 @media (min-width: 900px) { .sheet { padding: var(--sp-6); } }
 
 /* Серия дней: неделя */
+.streak .btn--icon { flex: none; }
+@media (max-width: 370px) { .streak__days i:nth-child(-n + 3) { display: none; } }
 .streak { display: flex; align-items: center; gap: var(--sp-3); }
 .streak__days { display: flex; gap: 4px; }
 .streak__days i { width: 11px; height: 11px; border-radius: 3px; border: 1.5px solid var(--line-strong); }
 .streak__days i[data-on] { background: var(--text); border-color: var(--text); }
 
 /* Две колонки: слева главное, справа список */
-.split { display: grid; gap: var(--sp-6); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
 @media (min-width: 900px) { .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sp-7); align-items: start; } .split > .split__side { position: sticky; top: var(--sp-6); } }
 
 /* ---------- Переключатель ---------- */
@@ -283,7 +285,7 @@ p .katex .katex-base:has(.mfrac) { padding-block: 4px; }
 .problem__help { display: flex; justify-content: space-between; margin: 0 calc(var(--sp-2) * -1); }
 .problem__solve { margin-left: auto; }
 .problem__boss { margin-bottom: var(--sp-3); font: var(--fw-display) 1.75rem / 1.1 var(--font-display); letter-spacing: -0.04em; }
-.problem__band { height: 96px; margin: var(--sp-3) calc(var(--sp-4) * -1) 0; }
+.problem__band { height: 56px; margin: var(--sp-3) calc(var(--sp-4) * -1) 0; }
 @media (min-width: 900px) {
   .problem { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 40vw); min-height: 100dvh; overflow-x: clip; }
   .problem__work { height: auto; width: 100%; max-width: calc(680px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter) var(--sp-7); display: flex; flex-direction: column; gap: var(--sp-4); }
@@ -305,10 +307,10 @@ p .katex .katex-base:has(.mfrac) { padding-block: 4px; }
 @media (max-height: 720px) and (max-width: 899px) {
   .problem__text { font-size: 1.125rem; line-height: 1.42; }
   .problem__boss { font-size: 1.375rem; margin-bottom: var(--sp-2); }
-  .problem__band { height: 64px; }
+  .problem__band { height: 44px; }
 }
-/* Низкий экран (маленький телефон, альбомная): прокручивается вся страница */
-@media (max-height: 620px) and (max-width: 899px) {
+/* Условию не хватает места рядом с клавиатурой: прокручивается вся страница */
+@media (max-height: 740px) and (max-width: 899px) {
   .problem__work { height: auto; min-height: 100dvh; }
   .problem__scroll { overflow: visible; }
 }
@@ -316,7 +318,7 @@ p .katex .katex-base:has(.mfrac) { padding-block: 4px; }
 /* ---------- Поле ответа: сверху предпросмотр, снизу ввод ---------- */
 .answer { border-radius: var(--r-field); background: var(--sunken); box-shadow: inset 0 0 0 1.5px var(--line-strong); overflow: hidden; }
 .answer:focus-within { box-shadow: inset 0 0 0 3px var(--text); }
-.answer__preview { display: flex; align-items: center; min-height: 62px; padding: 6px var(--sp-4); overflow-x: auto; overflow-y: hidden; font-size: 1.0625rem; }
+.answer__preview { display: flex; align-items: center; min-height: 62px; padding: 6px var(--sp-4); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; font-size: 1.0625rem; }
 .answer__preview .icon { width: 18px; height: 18px; margin-right: var(--sp-2); }
 .answer[data-state="empty"] .answer__preview { color: var(--text-3); font-size: var(--fs-sm); }
 .answer[data-state="unreadable"] .answer__preview { color: var(--warn); font-size: var(--fs-sm); }
@@ -465,7 +467,7 @@ p .katex .katex-base:has(.mfrac) { padding-block: 4px; }
 .tally dt { display: contents; }
 .tally dd { font: var(--fw-bold) 1.75rem / 1 var(--font-display); font-variant-numeric: tabular-nums; }
 .tally .mark { --d: 18px; }
-@media (min-width: 900px) { .summary { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sp-7); } .summary__pct { font-size: 6.5rem; } }
+@media (min-width: 900px) { .summary { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sp-7); } .summary__pct { font-size: clamp(4.25rem, 7.6vw, 6.5rem); } }
 
 /* ---------- Календарь занятий ---------- */
 .cal { display: grid; grid-template-columns: auto repeat(12, minmax(0, 34px)); grid-template-rows: auto repeat(7, auto); grid-auto-flow: column; gap: 3px; justify-content: start; font-size: var(--fs-xs); color: var(--text-3); }

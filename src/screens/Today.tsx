@@ -22,7 +22,7 @@ export function nextStep(p: Progress) {
     const base = `#/m/${m.n}`
     if (!p.notes[m.id] && at === 0) return { title: '', text: `Начни с конспекта. Понадобится тетрадь`, btn: 'Открыть конспект', href: `${base}/notes`, n: m.n }
     if (list[at].boss) return { title: list[at].title, text: 'Остался босс', btn: 'К боссу', href: `${base}/boss`, n: m.n }
-    return { title: list[at].title, text: `Задача ${at + 1} из ${list.filter((q) => !q.boss).length}`, btn: at ? 'Продолжить' : 'Начать практику', href: `${base}/practice`, n: m.n }
+    return { title: list[at].title, text: `Задача ${at + 1} из ${list.filter((q) => !q.boss).length}`, btn: list.some((q) => p.solved[q.id]) ? 'Продолжить' : 'Начать практику', href: `${base}/practice`, n: m.n }
   }
   return null
 }
