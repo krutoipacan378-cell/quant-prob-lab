@@ -1,0 +1,89 @@
+title: Основы вероятности
+en: Probability
+sections:
+  - title: События
+    en: events
+    topic: events
+    blocks:
+      - rule: 'Все исходы равновозможны: дели число подходящих исходов на число всех.'
+      - name: Классическая вероятность
+        formula: 'P(A) = \dfrac{|A|}{|\Omega|}'
+        lead: 'Два кубика, сумма 7. Подходят 6 пар из 36:'
+        example: 'P = \dfrac{6}{36} = \dfrac{1}{6}'
+        check: 'F(sum(1 for a in range(1, 7) for b in range(1, 7) if a + b == 7), 36) == F(1, 6)'
+      - rule: 'Кубики различай, даже если на вид они одинаковы: (1, 2) и (2, 1) это два разных исхода.'
+      - rule: '«Хотя бы один» почти всегда проще считать через «ни одного».'
+      - name: Дополнение (complement)
+        formula: 'P(\overline{A}) = 1 - P(A)'
+        lead: 'Три монеты, хотя бы один орёл:'
+        example: '1 - \dfrac{1}{8} = \dfrac{7}{8}'
+        check: 'F(sum(1 for s in product((0, 1), repeat=3) if any(s)), 8) == F(7, 8)'
+      - name: Объединение (union)
+        formula: '\begin{aligned} & P(A \cup B) = \\ & P(A) + P(B) - P(A \cap B) \end{aligned}'
+        lead: 'Карта из 52: туз или пика.'
+        example: '\dfrac{4}{52} + \dfrac{13}{52} - \dfrac{1}{52} = \dfrac{4}{13}'
+        check: 'F(sum(1 for r in range(13) for s in range(4) if r == 0 or s == 0), 52) == F(4, 13)'
+
+  - title: Условная вероятность
+    en: conditional probability
+    topic: conditional
+    blocks:
+      - rule: 'Узнали, что случилось $B$. Выкинь все исходы вне $B$ и смотри, какая доля оставшихся лежит в $A$.'
+      - name: Определение
+        formula: 'P(A \mid B) = \dfrac{P(A \cap B)}{P(B)}'
+        lead: 'Кубик, известно, что выпало чётное. Вероятность шестёрки:'
+        example: '\dfrac{1}{6} : \dfrac{1}{2} = \dfrac{1}{3}'
+        check: 'F(1, 6) / F(1, 2) == F(1, 3) == F(1, len([k for k in range(1, 7) if k % 2 == 0]))'
+      - name: Правило умножения (chain rule)
+        formula: 'P(A \cap B) = P(A) \cdot P(B \mid A)'
+        lead: 'Две карты подряд, обе тузы:'
+        example: '\dfrac{4}{52} \cdot \dfrac{3}{51} = \dfrac{1}{221}'
+        check: 'F(sum(1 for p in permutations(range(52), 2) if p[0] < 4 and p[1] < 4), 52 * 51) == F(1, 221) == F(4, 52) * F(3, 51)'
+      - rule: 'Важно, как ты узнал о событии. «Ведущий нарочно открыл пустую дверь» и «дверь случайно оказалась пустой» это разная информация.'
+
+  - title: Независимость
+    en: independence
+    topic: independence
+    blocks:
+      - rule: '$A$ и $B$ независимы, если новость об одном не меняет вероятность другого: $P(A \mid B) = P(A)$.'
+      - name: Независимые события
+        formula: 'P(A \cap B) = P(A)\,P(B)'
+        lead: 'Монета и кубик, орёл и шестёрка:'
+        example: '\dfrac{1}{2} \cdot \dfrac{1}{6} = \dfrac{1}{12}'
+        check: 'F(sum(1 for c in range(2) for d in range(6) if c == 0 and d == 5), 12) == F(1, 2) * F(1, 6)'
+      - name: Хотя бы раз за n попыток
+        formula: '1 - (1 - p)^n'
+        lead: 'Шестёрка хотя бы раз за два броска:'
+        example: '1 - \left(\dfrac{5}{6}\right)^2 = \dfrac{11}{36}'
+        check: 'F(sum(1 for a in range(6) for b in range(6) if a == 5 or b == 5), 36) == F(11, 36) == 1 - F(5, 6)**2'
+      - rule: 'Несовместные события зависимы: случилось одно, значит, второго точно нет.'
+
+  - title: Полная вероятность
+    en: law of total probability
+    topic: total
+    blocks:
+      - rule: 'Не знаешь, какой из вариантов случился? Посчитай вероятность в каждом и усредни с весами.'
+      - name: Формула полной вероятности
+        formula: 'P(A) = \sum_{i} P(H_i)\,P(A \mid H_i)'
+        lead: 'Две урны: в первой 3 белых из 4, во второй 1 из 4. Урну выбрали монетой, шар белый:'
+        example: '\dfrac{1}{2} \cdot \dfrac{3}{4} + \dfrac{1}{2} \cdot \dfrac{1}{4} = \dfrac{1}{2}'
+        check: 'F(1, 2) * F(3, 4) + F(1, 2) * F(1, 4) == F(1, 2)'
+      - rule: 'Симметрия часто заменяет формулу. В перемешанной колоде любая позиция одинакова: пятая карта туз с той же вероятностью, что и первая.'
+
+  - title: Формула Байеса
+    en: Bayes' theorem
+    topic: bayes
+    blocks:
+      - rule: 'Было мнение $P(H)$ (prior), пришли данные $D$, стало мнение $P(H \mid D)$ (posterior).'
+      - name: Байес
+        formula: 'P(H \mid D) = \dfrac{P(H)\,P(D \mid H)}{P(D)}'
+        lead: 'Урны из прошлого примера. Вытащили белый, вероятность первой урны:'
+        example: '\dfrac{\dfrac{1}{2} \cdot \dfrac{3}{4}}{\dfrac{1}{2}} = \dfrac{3}{4}'
+        check: 'F(1, 2) * F(3, 4) / F(1, 2) == F(3, 4)'
+      - rule: 'В уме быстрее через шансы (odds): отношение «за» к «против». Каждое наблюдение просто умножает шансы.'
+      - name: Байес в шансах (odds form)
+        formula: '\dfrac{P(H \mid D)}{P(\overline{H} \mid D)} = \dfrac{P(H)}{P(\overline{H})} \cdot \dfrac{P(D \mid H)}{P(D \mid \overline{H})}'
+        lead: 'Монета честная или с двумя орлами, шансы $1 : 1$. Выпало три орла:'
+        example: '\begin{aligned} & \dfrac{1}{1} \cdot \dfrac{1}{\left(\dfrac{1}{2}\right)^3} = 8 \\[6pt] & P = \dfrac{8}{8 + 1} = \dfrac{8}{9} \end{aligned}'
+        check: 'F(1, 2) / (F(1, 2) + F(1, 2) * F(1, 8)) == F(8, 9)'
+      - rule: 'Проверяй себя на толпе: возьми 1000 человек и раздели их по группам. Доли сразу видны.'

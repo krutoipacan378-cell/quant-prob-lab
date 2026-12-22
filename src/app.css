@@ -25,3 +25,9 @@
   .toc { margin-left: calc(172px + var(--sp-5)); }
 }
 @media (max-width: 350px) { .tabs a { font-size: var(--fs-xs); } }
+
+/* Обозначения под точечным графиком */
+.sim__legend { margin-top: var(--sp-3); }
+.spot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+
+.sim__note:has(.katex .mfrac) { line-height: 2.5; }

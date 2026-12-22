@@ -19,7 +19,7 @@ export function nestFractions(t: string): string {
 }
 
 // число и единица не расходятся по строкам
-const glue = (s: string) => s.replace(/(^|\d) (?=(?:км|м|ч|мин)(?![а-яё]))/g, '$1\u00a0').replace(/км\/ч/g, 'км/\u2060ч')
+const glue = (s: string) => s.replace(/(^|\d) (?=(?:км|м|ч|мин)(?![а-яё]))/g, '$1\u00a0').replace(/(\d)-(?=[а-я])/g, '$1\u2060-\u2060').replace(/км\/ч/g, 'км/\u2060ч')
 
 export const Tex = memo(({ t, block = false }: { t: string; block?: boolean }) => (
   <span dangerouslySetInnerHTML={{ __html: katex.renderToString(nestFractions(t), { displayMode: block, throwOnError: false, strict: false }) }} />

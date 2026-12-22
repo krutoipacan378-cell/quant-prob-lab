@@ -8,10 +8,17 @@ export const variantCount = (p: Problem) => 1 + (p.variants?.length ?? 0)
 
 const VARS_SAMPLE = [0.37, 0.61, 0.83, 0.29, 0.53]
 
-/** {{n}} — число, {{=n+1}} — точное значение выражения, {{~n/7}} — приближение. */
+const form = (n: number, [one, few, many]: string[]) =>
+  n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many
+
+/** {{n|раз|раза|раз}} — число с нужной формой слова, {{n}} — число, {{=n+1}} — точное значение выражения, {{~n/7}} — приближение. */
 export function fill(text: string, env: Params): string {
   return text.replace(/\{\{([=~]?)([^}]+)\}\}/g, (_, mode: string, expr: string) => {
-    const e = expr.trim()
+    const [e, ...words] = expr.split('|').map((s) => s.trim())
+    if (words.length) {
+      if (words.length !== 3 || !(e in env)) throw new Error(`Неверная форма числа: ${expr}`)
+      return `${env[e]}\u00a0${form(Number(env[e]), words)}`
+    }
     if (!mode) {
       if (!(e in env)) throw new Error(`Нет параметра ${e}`)
       const v = env[e]
@@ -19,7 +26,7 @@ export function fill(text: string, env: Params): string {
     }
     const v = calc(e, env)
     return mode === '~' ? approx(v.x) : valToTeX(v)
-  }).replace(/\^\{ ?1 ?\}/g, '') // x в первой степени пишется без показателя
+  }).replace(/(?<!C_\{[^}]*\})\^\{ ?1 ?\}/g, '') // x в первой степени пишется без показателя, но C_n^1 остаётся
 }
 
 export function instantiate(p: Problem, variant = 0): Instance {

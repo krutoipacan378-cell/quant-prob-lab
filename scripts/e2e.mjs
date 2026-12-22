@@ -45,8 +45,9 @@ const answer = async (page, v) => { await page.$eval('.answer__input', (e) => e.
 const noSideScroll = async (page, name) => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: страница едет вбок`)
 const step = (s) => console.log('✓', s)
 
-try {
-  const modules = loadModules()
+const modules = loadModules()
+
+async function main() {
   const page = await open(1280, 900)
   assert.match(await text(page), /Серия начнётся сегодня/); step('первый день')
   await click(page, 'Открыть конспект')
@@ -54,11 +55,18 @@ try {
   await click(page, 'Конспект записан, к симуляции')
   assert.match(page.url(), /#\/m\/0\/sim/); step('конспект')
 
-  for (const tab of await page.$$eval('.page > div .seg[aria-label="Симуляция"] button', (b) => b.map((x) => x.innerText))) {
-    await click(page, tab); await click(page, 'Запустить')
-    await page.waitForFunction(() => /10.?000/.test([...document.querySelectorAll('.compare dd')][3].innerText), { timeout: 15000 })
-    const [t, e] = await page.$$eval('.compare dd', (d) => d.map((x) => +x.innerText))
-    assert(Math.abs(t - e) < 0.1 * t, `${tab}: теория ${t}, опыт ${e}`)
+  for (const n of modules.keys()) {
+    await go(page, `#/m/${n}/sim`)
+    const tabs = await page.$$eval('.page > div .seg[aria-label="Симуляция"] button', (b) => b.map((x) => x.innerText))
+    for (const tab of tabs.length ? tabs : ['']) {
+      if (tab) await click(page, tab)
+      await click(page, 'Запустить')
+      await page.waitForFunction(() => /10.?000/.test([...document.querySelectorAll('.compare dd')][3].innerText), { timeout: 15000 })
+      const [t, e] = await page.$$eval('.compare dd', (d) => d.map((x) => +x.innerText))
+      assert(Math.abs(t - e) < 0.1 * t, `модуль ${n} ${tab}: теория ${t}, опыт ${e}`)
+      assert.equal(await page.$$eval('.katex-error', (k) => k.length), 0)
+      await page.screenshot({ path: `${shots}sim-m${n}-${tabs.indexOf(tab)}.png` })
+    }
   }
   step('симуляции сходятся с теорией')
 
@@ -121,7 +129,7 @@ try {
 
   // все экраны: телефон и ноутбук, обе темы
   const screens = { today: '#/', modules: '#/modules', review: '#/review', progress: '#/progress', notes: '#/m/0/notes', sim: '#/m/0/sim', problem: '#/m/0/practice/3', boss: '#/m/0/boss', summary: '#/m/0/summary' }
-  for (const [w, h, touch] of [[375, 812, true], [1280, 900, false]]) for (const theme of ['dark', 'light']) {
+  await Promise.all([[375, 812, true], [1280, 900, false]].flatMap((v) => ['dark', 'light'].map((t) => [...v, t])).map(async ([w, h, touch, theme]) => {
     const pg = await open(w, h, touch)
     await pg.evaluate((k, s) => localStorage.setItem(k, s), KEY, JSON.stringify({ ...saved, settings: { theme } }))
     await pg.reload({ waitUntil: 'networkidle0' })
@@ -139,9 +147,46 @@ try {
       assert(box.y + box.height <= h, 'кнопка «Проверить» ниже экрана')
       await pg.screenshot({ path: `${shots}app-keys-${w}-${theme}.png` })
     }
-  }
+  }))
   step('экраны на 375 и 1280 в обеих темах')
 
+}
+
+async function phones() {
+  // каждая задача и её решение, конспект и симуляция каждого модуля на телефоне: ничего не вылезает
+  await Promise.all(modules.map(async (m, n) => {
+    for (const w of [320, 375]) {
+      const pg = await open(w, 812, true)
+      for (const s of ['notes', 'sim', 'summary']) {
+        await go(pg, `#/m/${n}/${s}`)
+        const tabs = s === 'sim' ? await pg.$$eval('.page > div .seg[aria-label="Симуляция"] button', (b) => b.map((x) => x.innerText)) : []
+        for (const [i, tab] of (tabs.length ? tabs : ['']).entries()) {
+          if (tab) await click(pg, tab)
+          if (s === 'sim') { await click(pg, 'Запустить'); await wait(3000) }
+          await noSideScroll(pg, `${m.id} ${s} ${tab} ${w}`)
+          assert.equal(await pg.$$eval('.katex-error', (e) => e.length), 0)
+          if (s === 'notes' && w === 375) { const wide = await pg.$$eval('.fx [data-overflow="true"]', (d) => d.map((e) => e.closest('.fx').innerText.split('\n')[0])); if (wide.length) console.log(`  шире экрана 375: ${m.id} конспект:`, wide.join('; ')) }
+          if (w === 375) await pg.screenshot({ path: `${shots}${m.id}-${s}${i || ''}-375.png`, fullPage: true })
+        }
+      }
+      const list = m.problems.filter((p) => !p.boss)
+      for (let i = 0; i <= list.length; i++) {
+        await go(pg, i < list.length ? `#/m/${n}/practice/${i + 1}` : `#/m/${n}/boss`)
+        await click(pg, 'Покажи решение')
+        await noSideScroll(pg, `${m.id} задача ${i + 1} ${w}`)
+        const wide = await pg.$$eval('.problem .katex-display', (d) => d.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.innerText.slice(0, 40)))
+        if (wide.length) console.log(`  шире экрана ${w}: ${m.id} задача ${i + 1}`)
+        assert(await pg.$eval('.problem__scroll', (e) => e.scrollWidth <= e.clientWidth + 1), `${m.id} задача ${i + 1}: решение вылезает на ${w}`)
+        if (w === 375) await pg.screenshot({ path: `${shots}${m.id}-p${i + 1}-375.png` })
+      }
+      await pg.browserContext().close()
+    }
+  }))
+  step('все модули на 320 и 375')
+
+}
+
+async function regressions() {
   // находки ревью этапа 1: не должны вернуться
   for (const [w, h] of [[320, 640], [375, 660], [375, 812]]) {
     const pg = await open(w, h, true)
@@ -171,6 +216,11 @@ try {
   await answer(pg, '26'); await pg.keyboard.press('Enter'); await wait(100)
   assert.equal((await state(pg)).drafts['m00-p01'].wrongs, 1, 'повтор того же ответа потратил попытку')
   step('находки ревью закрыты')
+}
+
+// три независимые части идут одновременно
+try {
+  await Promise.all([main(), phones(), regressions()])
   assert.deepEqual(errors, []); step('консоль без ошибок')
 } finally { await browser.close(); await server?.close() }
 process.exit(0)

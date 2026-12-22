@@ -1,0 +1,121 @@
+title: Комбинаторика
+en: Combinatorics
+sections:
+  - title: Правила счёта
+    en: counting rules
+    topic: counting
+    blocks:
+      - rule: 'Выборы идут один за другим: количества умножаем. Случаи не пересекаются: количества складываем.'
+      - rule: 'Порядок важен: размещения $A_n^k$ (permutations). Порядок не важен: сочетания $C_n^k$ (combinations). В английских книгах пишут $\binom{n}{k}$.'
+      - name: Сочетания
+        formula: 'C_n^k = \dfrac{A_n^k}{k!} = \dfrac{n!}{k!\,(n-k)!}'
+        example: 'C_5^2 = \dfrac{5 \cdot 4}{2} = 10'
+        check: 'comb(5, 2) == 10 == perm(5, 2) // 2'
+      - rule: 'Одинаковые предметы можно переставлять между собой, и ничего не изменится. Поэтому делим на число таких перестановок.'
+      - name: Перестановки с повторениями (multinomial coefficient)
+        formula: '\dfrac{(a + b + c)!}{a!\,b!\,c!}'
+        lead: 'Слово КАКАО, две К, две А, одна О:'
+        example: '\dfrac{5!}{2!\,2!\,1!} = \dfrac{120}{4} = 30'
+        check: 'len(set(permutations("КАКАО"))) == 30'
+
+  - title: Звёзды и чёрточки
+    en: stars and bars
+    topic: stars
+    blocks:
+      - rule: 'Раздаём $n$ одинаковых предметов $k$ людям. Рисуем предметы звёздами, а границы между людьми чёрточками. Чёрточек на одну меньше, чем людей.'
+      - rule: 'Пример: ★★|★||★ означает 2, 1, 0 и 1. Каждая раздача соответствует одной такой строке, остаётся выбрать места для чёрточек.'
+      - name: Кому-то может не достаться
+        formula: 'C_{n+k-1}^{k-1}'
+        lead: '4 монеты на троих:'
+        example: 'C_{4+3-1}^{2} = C_6^2 = 15'
+        check: 'sum(1 for a in range(5) for b in range(5 - a)) == 15 == comb(6, 2)'
+      - rule: 'Если каждому нужно хотя бы по одному, чёрточки ставим в промежутки между звёздами. Промежутков $n - 1$.'
+      - name: Каждому хотя бы один
+        formula: 'C_{n-1}^{k-1}'
+        lead: '4 монеты на троих, каждому хотя бы одна:'
+        example: 'C_3^2 = 3'
+        check: 'sum(1 for a in range(1, 5) for b in range(1, 5) if 4 - a - b >= 1) == 3 == comb(3, 2)'
+      - rule: 'Другой минимум: сначала раздай каждому обязательное, а остаток дели по первой формуле.'
+
+  - title: Включения-исключения
+    en: inclusion-exclusion
+    topic: inclusion
+    blocks:
+      - rule: 'Складываем размеры множеств, вычитаем попарные пересечения, возвращаем тройное: его прибавили трижды и трижды вычли.'
+      - name: Три множества
+        formula: '\begin{aligned} & |A \cup B \cup C| = \\ & |A| + |B| + |C| \\ & - |A \cap B| - |A \cap C| - |B \cap C| \\ & + |A \cap B \cap C| \end{aligned}'
+        lead: 'Числа от 1 до 30, которые делятся на 2, 3 или 5:'
+        example: '\begin{aligned} & 15 + 10 + 6 = 31 \\ & 31 - 5 - 3 - 2 + 1 = 22 \end{aligned}'
+        check: 'sum(1 for k in range(1, 31) if k % 2 == 0 or k % 3 == 0 or k % 5 == 0) == 22 == 15 + 10 + 6 - 5 - 3 - 2 + 1'
+      - rule: 'Беспорядок (derangement) $D_n$: перестановка, в которой никто не стоит на своём месте. Знаки чередуются, как и выше.'
+      - name: Число беспорядков
+        formula: 'D_n = n! \sum_{k=0}^{n} \dfrac{(-1)^k}{k!} \approx \dfrac{n!}{e}'
+        lead: 'Четыре письма, все попали не в свои конверты:'
+        example: '\begin{aligned} D_4 &= 24\left(1 - 1 + \dfrac{1}{2} - \dfrac{1}{6} + \dfrac{1}{24}\right) \\ &= 12 - 4 + 1 = 9 \end{aligned}'
+        check: 'sum(1 for s in permutations(range(4)) if all(s[i] != i for i in range(4))) == 9'
+
+  - title: Рекурсии
+    en: recursion
+    topic: recursion
+    blocks:
+      - rule: 'Посмотри на последний шаг. Убери его, и останется та же задача меньшего размера. Начальные значения посчитай руками.'
+      - name: Лестница, шаг на 1 или 2 ступени
+        formula: '\begin{aligned} & a_n = a_{n-1} + a_{n-2} \\ & a_1 = 1,\ a_2 = 2 \end{aligned}'
+        lead: 'Способы подняться на 3, 4 и 5 ступеней:'
+        example: '\begin{aligned} a_3 &= 2 + 1 = 3 \\ a_4 &= 3 + 2 = 5 \\ a_5 &= 5 + 3 = 8 \end{aligned}'
+        check: 'sum(1 for n in range(1, 6) for s in product((1, 2), repeat=n) if sum(s) == 5) == 8'
+      - rule: 'Беспорядки тоже считаются рекурсией: письмо 1 попало в конверт $k$. Либо письмо $k$ лежит в конверте 1, либо нет.'
+      - name: Рекурсия для беспорядков
+        formula: 'D_n = (n - 1)\left(D_{n-1} + D_{n-2}\right)'
+        lead: 'Из $D_3 = 2$ и $D_4 = 9$:'
+        example: 'D_5 = 4 \cdot (9 + 2) = 44'
+        check: 'sum(1 for s in permutations(range(5)) if all(s[i] != i for i in range(5))) == 44'
+
+  - title: Биномиальные тождества
+    en: binomial identities
+    topic: binomial
+    blocks:
+      - rule: 'Раскрываем $(a + b)^n$: из каждой скобки берём $a$ или $b$. Выбрать $k$ скобок для $b$ можно $C_n^k$ способами.'
+      - name: Бином Ньютона (binomial theorem)
+        formula: '(a + b)^n = \sum_{k=0}^{n} C_n^k\, a^{n-k} b^k'
+        example: '\begin{aligned} (1 + 2)^3 &= 1 + 3 \cdot 2 + 3 \cdot 4 + 8 \\ &= 27 \end{aligned}'
+        check: 'sum(comb(3, k) * 2**k for k in range(4)) == 27'
+      - rule: 'Подставь $a = b = 1$ и получишь число всех подмножеств.'
+      - name: Сумма строки
+        formula: '\sum_{k=0}^{n} C_n^k = 2^n'
+        example: '1 + 4 + 6 + 4 + 1 = 16 = 2^4'
+        check: 'sum(comb(4, k) for k in range(5)) == 16'
+      - rule: 'Выделим одного человека: он или вошёл в группу, или нет.'
+      - name: Правило Паскаля (Pascal's rule)
+        formula: 'C_n^k = C_{n-1}^{k-1} + C_{n-1}^{k}'
+        example: 'C_5^2 = C_4^1 + C_4^2 = 4 + 6 = 10'
+        check: 'comb(4, 1) + comb(4, 2) == 10'
+      - rule: 'Выбираем $k$ человек из $m$ мужчин и $n$ женщин: $j$ мужчин и $k - j$ женщин.'
+      - name: Тождество Вандермонда (Vandermonde)
+        formula: 'C_{m+n}^{k} = \sum_{j=0}^{k} C_m^j\, C_n^{k-j}'
+        lead: 'При $m = 3,\ n = 2,\ k = 2$:'
+        example: '\begin{aligned} C_5^2 &= 1 \cdot 1 + 3 \cdot 2 + 3 \cdot 1 \\ &= 10 \end{aligned}'
+        check: 'sum(comb(3, j) * comb(2, 2 - j) for j in range(3)) == 10'
+      - rule: 'Команда из $k$ человек с капитаном: выбери команду, потом капитана. Или сначала капитана, потом остальных.'
+      - name: Вынос множителя
+        formula: 'k\,C_n^k = n\,C_{n-1}^{k-1}'
+        example: '3 \cdot C_5^3 = 30 = 5 \cdot C_4^2'
+        check: '3 * comb(5, 3) == 30 == 5 * comb(4, 2)'
+
+  - title: Пути и отражение
+    en: lattice paths, reflection principle
+    topic: paths
+    blocks:
+      - rule: 'Идём только вправо и вверх. Путь задаётся тем, какие из шагов были вверх.'
+      - name: Число путей на решётке
+        formula: 'C_{a+b}^{b}'
+        lead: '3 шага вправо и 2 вверх:'
+        example: 'C_5^2 = 10'
+        check: 'len(set(permutations("RRRUU"))) == 10'
+      - rule: 'Сколько путей коснутся запретной линии? Отрази начало пути до первого касания. Плохие пути превратятся во все пути из отражённой точки.'
+      - rule: 'Шагаем на 1 вверх или вниз, всего $2n$ шагов, старт и финиш на нуле. Сколько путей ни разу не уйдут ниже нуля? Отражаем от уровня $-1$: старт из $0$ превращается в старт из $-2$.'
+      - name: Числа Каталана (Catalan numbers)
+        formula: 'C_{2n}^{n} - C_{2n}^{n+1} = \dfrac{C_{2n}^{n}}{n + 1}'
+        lead: 'Шесть шагов, $n = 3$:'
+        example: 'C_6^3 - C_6^4 = 20 - 15 = 5'
+        check: 'sum(1 for s in product((1, -1), repeat=6) if sum(s) == 0 and all(sum(s[:i]) >= 0 for i in range(7))) == 5'
