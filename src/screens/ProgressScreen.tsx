@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
-import { MODULES, problemsOf, READY, topicsOf } from '../content/modules.ts'
+import { problemsOf, READY, topicsOf } from '../content/modules.ts'
 import { addDays, dayKey, parseProgress, streak, weakTopics } from '../engine/progress.ts'
 import { getProgress, update, useProgress } from '../engine/store.ts'
 import { Inline } from '../ui/Rich.tsx'
-import { Balls, Legend, modulePct, plural, Seg, tasks } from '../ui/kit.tsx'
+import { plural, Seg, tasks } from '../ui/kit.tsx'
+import { ModuleField } from '../ui/Field.tsx'
+import { Shelf } from '../ui/Shelf.tsx'
 
 const MONTHS = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
 const level = (n = 0) => (n === 0 ? undefined : n < 4 ? 1 : n < 10 ? 2 : 3)
@@ -59,7 +61,9 @@ export function ProgressScreen() {
   return (
     <div className="page">
       <header className="page__head"><h1 className="page__title">Прогресс</h1></header>
-      <section className="sheet">
+      <Shelf p={p} to="summary" />
+      <div className="split page__section">
+      <section>
         <h2 className="h2">Занятия</h2>
         <p className="muted" style={{ marginBottom: 'var(--sp-4)' }}>
           {n ? `Дней с занятиями: ${n}, решено ${tasks(total)}. ${s ? `Сейчас ${plural(s, 'день', 'дня', 'дней')} подряд.` : ''}` : 'Первое занятие появится здесь после первой решённой задачи.'}
@@ -67,24 +71,18 @@ export function ProgressScreen() {
         <Calendar days={p.days} />
         <div className="legend" style={{ marginTop: 'var(--sp-3)' }}><span>1–3 задачи</span><span className="cal__scale"><i style={{ background: 'var(--heat-1)' }} /><i style={{ background: 'var(--heat-2)' }} /><i style={{ background: 'var(--heat-3)' }} /></span><span>10 и больше</span></div>
       </section>
-      <section className="page__section"><h2>Слабые темы</h2>
+      <section><h2 className="h2">Слабые темы</h2>
         {weak.length ? (
           <ul className="rows">{weak.map((w) => (
-            <li key={w.m.id + w.topic}><div className="row__body"><h3 className="row__title"><Inline s={w.t.title} /> <span className="term" lang="en">{w.t.en}</span></h3><p className="muted">Модуль {w.m.n}, освоено {Math.round(w.score * 100)}%</p></div><a className="btn" href={`#/m/${w.m.n}/notes/${w.topic}`}>Конспект</a></li>
+            <li key={w.m.id + w.topic}><div className="row__art stage"><ModuleField p={p} n={w.m.n} id={w.m.id} /></div><div className="row__body"><h3 className="row__title"><Inline s={w.t.title} /> <span className="term" lang="en">{w.t.en}</span></h3><p className="muted">Модуль {w.m.n}, освоено {Math.round(w.score * 100)}%</p></div><a className="btn btn--small" href={`#/m/${w.m.n}/notes/${w.topic}`}>Конспект</a></li>
           ))}</ul>
         ) : <p className="muted">{total ? 'Слабых тем нет.' : 'Появятся, когда будут решённые задачи.'}</p>}
       </section>
-      <section className="page__section"><h2>По модулям</h2><Legend />
-        <ol className="modules" style={{ marginTop: 'var(--sp-2)' }}>
-          {MODULES.map((m) => <li key={m.id}>{problemsOf(m.id).length
-            ? <a className="module" href={`#/m/${m.n}/summary`}><span className="module__n">{m.n}</span><span className="module__title">{m.title}</span><Balls p={p} mod={m.id} /><span className="module__pct">{modulePct(p, m.id)}%</span></a>
-            : <div className="module module--soon"><span className="module__n">{m.n}</span><span className="module__title">{m.title}</span><span className="module__pct">скоро</span></div>}</li>)}
-        </ol>
-      </section>
+      </div>
       <section className="page__section"><h2>Настройки</h2>
         <ul className="rows rows--wrap">
           <li><div className="row__body"><h3 className="row__title">Тема</h3></div>
-            <Seg value={p.settings.theme} label="Тема" onChange={(theme) => update((x) => ({ ...x, settings: { ...x.settings, theme } }))} options={[{ v: 'dark', t: 'Доска' }, { v: 'light', t: 'Тетрадь' }]} /></li>
+            <Seg value={p.settings.theme} label="Тема" onChange={(theme) => update((x) => ({ ...x, settings: { ...x.settings, theme } }))} options={[{ v: 'dark', t: 'Тёмная' }, { v: 'light', t: 'Светлая' }]} /></li>
           <li><div className="row__body" style={{ minWidth: 220 }}><h3 className="row__title">Данные</h3><p className="muted">Прогресс хранится только в этом браузере. Сохрани файл, чтобы перенести его на телефон.</p></div>
             <div className="chips"><button className="btn" type="button" onClick={save}>Сохранить файл</button><button className="btn" type="button" onClick={() => file.current!.click()}>Загрузить файл</button></div>
             <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Файл прогресса" onChange={(e) => load(e.target.files?.[0])} /></li>

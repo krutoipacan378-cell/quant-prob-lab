@@ -7,7 +7,7 @@ const block = (start) => {
   for (const m of css.slice(i, css.indexOf('\n}', i)).matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/g)) out[m[1]] = m[2];
   return out;
 };
-const themes = { dark: block('/* Тёмная: школьная'), light: block('/* Светлая: тетрадь') };
+const themes = { dark: block('/* Тёмная: графит'), light: block('/* Светлая: холодная') };
 const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
   .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
   .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
@@ -22,7 +22,6 @@ const pairs = [
   ...['correct', 'wrong', 'warn'].flatMap((c) => [[c, 'surface', 4.5], [c, `${c}-soft`, 4.5], ['text', `${c}-soft`, 4.5]]),
   ...['wrong', 'warn', 'correct'].map((c) => [c, 'bg', 4.5]),
   ['line-strong', 'surface', 3], ['line-strong', 'sunken', 3], ['line-strong', 'bg', 3], ['focus', 'bg', 3], ['focus', 'surface', 3],
-  ['ball', 'bg', 3], ['ball', 'surface', 3], ['ball', 'accent-soft', 3], ['ball-boss', 'bg', 3],
   ...['chart-theory', 'chart-exp', 'chart-3', 'chart-4'].map((c) => [c, 'surface', 3]),
   ['chart-axis', 'surface', 4.5],
 ];

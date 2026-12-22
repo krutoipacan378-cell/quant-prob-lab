@@ -2,12 +2,17 @@
 from lib import F, MC, RUNS, check, integ, math, mc, np, rng
 
 
-@check("m00-p01", "перебор")
-def languages(all, a, b, both):
-    py = set(range(a))
-    cpp = set(range(a - both, a - both + b))
-    assert len(py & cpp) == both
-    return sum(1 for person in range(all) if person not in py and person not in cpp)
+@check("m00-p11", "перебор")
+def know_all(n, a, b, c):
+    """Перебираем все размеры пересечений у незнающих. Все числа делятся на 5, считаем пятёрками."""
+    n, x, y, z = n // 5, (n - a) // 5, (n - b) // 5, (n - c) // 5
+    best = n
+    for i in range(min(x, y) + 1):
+        for j in range(min(x + y - i, z) + 1):
+            miss = x + y - i + z - j
+            if miss <= n:
+                best = min(best, n - miss)
+    return best * 5
 
 
 @check("m00-p02", "перебор")

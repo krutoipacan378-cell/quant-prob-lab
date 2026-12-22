@@ -5,9 +5,9 @@ from itertools import combinations, product
 from lib import F, RUNS, check, mc, np, rng
 
 
-@check("m02-p01", "перебор")
-def dice(s):
-    return F(sum(1 for a, b in product(range(1, 7), repeat=2) if a + b >= s), 36)
+@check("m02-p11", "перебор")
+def rising(s):
+    return F(sum(1 for a, b, c in product(range(s), repeat=3) if a < b < c), s**3)
 
 
 @check("m02-p02", "перебор")
@@ -16,9 +16,15 @@ def reds(r, b):
     return F(sum(p == ("К", "К") for p in seen), len(seen))
 
 
-@check("m02-p03", "перебор")
-def six(n):
-    return F(sum(1 for s in product(range(6), repeat=n) if 5 in s), 6**n)
+@check("m02-p13", "численно")
+def road(n, q):
+    """Поток с частотой r в минуту: подбираем r делением пополам, потом считаем 10 минут."""
+    q = float(F(q))
+    target, lo, hi = 1 - q**n, 0.0, 5.0
+    for _ in range(80):
+        r = (lo + hi) / 2
+        lo, hi = (lo, r) if 1 - np.exp(-r * 10 * n) > target else (r, hi)
+    return float(1 - np.exp(-lo * 10))
 
 
 @check("m02-p04", "дроби")

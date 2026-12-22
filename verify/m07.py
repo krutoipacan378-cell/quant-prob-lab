@@ -10,15 +10,13 @@ def binom(n, k):
     return math.exp(math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1) - n * math.log(2))
 
 
-@check("m07-p01", "Монте-Карло")
-def mean_sd(s, n):
-    r, var = rng(), []
-    for _ in range(20):
-        x = r.choice(np.array([-s, s], dtype=np.float32), (60_000, n)).mean(axis=1, dtype=float)
-        var.append(x**2)
-    v = np.concatenate(var)
+@check("m07-p11", "Монте-Карло")
+def shared_error(c, s, n):
+    r = rng()
+    x = r.normal(0, c, RUNS) + r.normal(0, s, (n, RUNS)).mean(axis=0)
+    v = x**2
     sd = math.sqrt(v.mean())
-    return MC(sd, float(v.std()) / math.sqrt(v.size) / (2 * sd), v.size)
+    return MC(sd, float(v.std()) / math.sqrt(RUNS) / (2 * sd), RUNS)
 
 
 @check("m07-p02", "численно")

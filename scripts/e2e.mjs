@@ -56,8 +56,9 @@ async function main() {
   assert.match(page.url(), /#\/m\/0\/sim/); step('конспект')
 
 
-  // практика каждого модуля: 1-я задача чисто, 2-я с ошибкой, 3-я с решением, дальше чисто
-  for (const [n, m] of modules.entries()) {
+  // практика каждого модуля: 1-я задача чисто, 2-я с ошибкой, 3-я с решением, дальше чисто. Модули идут тремя независимыми учениками
+  const play = async (page, lane) => { for (const [n, m] of modules.entries()) {
+    if (n % 3 !== lane) continue
     await go(page, `#/m/${n}/practice`)
     const list = m.problems.filter((p) => !p.boss)
     for (const [i, p] of list.entries()) {
@@ -87,7 +88,8 @@ async function main() {
     assert.deepEqual([qual(0), qual(1), qual(2), qual(3)], ['clean', 'hinted', 'shown', 'clean'])
     assert.equal(s.srs[list[0].id], undefined); assert(s.srs[list[1].id] && s.srs[list[2].id])
     step(`модуль ${n}: практика, босс, сводка`)
-  }
+  } }
+  await Promise.all([play(page, 0), open(1280, 900).then((p) => play(p, 1)), open(1280, 900).then((p) => play(p, 2))])
 
   // повторение: сдвигаем срок на сегодня
   await page.evaluate((k) => { const s = JSON.parse(localStorage.getItem(k)); for (const c of Object.values(s.srs)) c.due = '2020-01-01'; localStorage.setItem(k, JSON.stringify(s)) }, KEY)
@@ -220,7 +222,7 @@ async function regressions() {
   const pg = await open(1280, 900)
   await go(pg, '#/m/0/practice/1')
   await answer(pg, '26'); await pg.keyboard.press('Enter'); await wait(100)
-  assert.equal((await state(pg)).drafts['m00-p01'].wrongs, 1, 'повтор того же ответа потратил попытку')
+  assert.equal((await state(pg)).drafts['m00-p11'].wrongs, 1, 'повтор того же ответа потратил попытку')
   step('находки ревью закрыты')
 }
 

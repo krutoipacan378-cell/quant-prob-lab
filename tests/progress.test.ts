@@ -63,3 +63,11 @@ it('импорт: свой файл возвращается целиком, ч�
   const dirty = { ...p, solved: { ...p.solved, z: { quality: 'god' } }, srs: { q: 1 }, days: 'x' }
   expect(parseProgress(dirty)).toMatchObject({ solved: p.solved, srs: {}, days: {} })
 })
+
+it('записи о заменённых задачах отбрасываются, остальное цело', () => {
+  const rec = { quality: 'clean', wrongs: 0, at: D }, card = { due: D, step: 0, variant: 1 }
+  const old = { ...emptyProgress(), solved: { 'm05-p01': rec, 'm05-p08': rec }, srs: { 'm02-p01': card, 'm02-p02': card }, days: { [D]: 4 } }
+  expect(parseProgress(old)).toMatchObject({ solved: { 'm05-p08': rec }, days: { [D]: 4 } })
+  expect(Object.keys(parseProgress(old)!.srs)).toEqual(['m02-p02'])
+  expect(Object.keys(parseProgress(old)!.solved)).toEqual(['m05-p08'])
+})

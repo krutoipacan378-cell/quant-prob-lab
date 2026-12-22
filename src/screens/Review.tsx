@@ -4,6 +4,7 @@ import { addDays, dayKey, dueIds, emptyDraft, review, type Draft } from '../engi
 import { getProgress, update, useProgress } from '../engine/store.ts'
 import { go } from '../router.ts'
 import { plural } from '../ui/kit.tsx'
+import { ModuleField } from '../ui/Field.tsx'
 import { ProblemCard } from '../ui/ProblemCard.tsx'
 import { useModule } from './ModuleScreen.tsx'
 
@@ -25,18 +26,21 @@ export function Review({ run }: { run: boolean }) {
       <header className="page__head"><h1 className="page__title">Повторение</h1></header>
       {cards.length === 0
         ? <div className="empty"><p>Очередь пуста. Сюда попадают задачи, которые не решились чисто с первого раза.</p><p>Они возвращаются через 1, 3, 7, 16 и 35 дней с другими числами. Ошибка начинает отсчёт заново.</p><a className="btn" href="#/modules">К модулям</a></div>
-        : <>
-          {due.length ? <a className="btn btn--primary" href="#/review/go">Повторить {plural(due.length, 'задачу', 'задачи', 'задач')}</a>
-            : <p className="muted">На сегодня всё. Следующее повторение: {when(cards[0][1].due)}.</p>}
-          <section className="page__section"><h2>Очередь</h2>
+        : <div className="split">
+          <div className="split__side empty">
+            <p>Задачи, которые не решились чисто с первого раза, возвращаются с другими числами через 1, 3, 7, 16 и 35 дней.</p>
+            {due.length ? <a className="btn btn--primary" href="#/review/go">Повторить {plural(due.length, 'задачу', 'задачи', 'задач')}</a>
+              : <p>На сегодня всё. Следующее повторение: {when(cards[0][1].due)}.</p>}
+          </div>
+          <section><h2 className="sr-only">Очередь</h2>
             <ul className="rows">
               {cards.map(([id, c]) => {
                 const m = moduleOf(id), q = problemsOf(m.id).find((x) => x.id === id)!
-                return <li key={id}><div className="row__body"><h3 className="row__title">{q.title}</h3><p className="muted">Модуль {m.n}. {m.title}</p></div><span className="muted">{when(c.due)}</span></li>
+                return <li key={id}><div className="row__art stage"><ModuleField p={p} n={m.n} id={m.id} /></div><div className="row__body"><h3 className="row__title">{q.title}</h3><p className="muted">Модуль {m.n}. {m.title}</p></div><span className="muted">{when(c.due)}</span></li>
               })}
             </ul>
           </section>
-        </>}
+        </div>}
     </div>
   )
 }
@@ -54,13 +58,14 @@ function Card({ id, at, total, next }: { id: string; at: number; total: number; 
   const { data, error, retry } = useModule(moduleOf(id).id)
   const [variant] = useState(() => getProgress().srs[id]?.variant ?? 0)
   const [draft, setDraft] = useState<Draft>(emptyDraft)
+  const p = useProgress(), [done, setDone] = useState(false)
   if (error) return <div className="page"><div className="empty"><p>Задача не загрузилась. Проверь интернет.</p><button className="btn" onClick={retry}>Попробовать ещё раз</button></div></div>
   if (!data) return <div className="page" aria-busy="true" />
-  const q = data.problems.find((x) => x.id === id)!
+  const q = data.problems.find((x) => x.id === id)!, m = moduleOf(id)
   return (
-    <ProblemCard problem={q} variant={variant} draft={draft} onDraft={setDraft} exit="#/review" head="Повторение"
+    <ProblemCard problem={q} art={<ModuleField p={p} n={m.n} id={m.id} fresh={done} />} variant={variant} draft={draft} onDraft={setDraft} exit="#/review" head="Повторение"
       top={<span className="problem__count">{at + 1} из {total}</span>}
       nextLabel={at + 1 < total ? 'Следующая задача' : 'Завершить'}
-      onDone={(quality) => update((s) => review(s, id, quality === 'clean'))} onNext={next} />
+      onDone={(quality) => { setDone(true); update((s) => review(s, id, quality === 'clean')) }} onNext={next} />
   )
 }

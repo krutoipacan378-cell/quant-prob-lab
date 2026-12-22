@@ -5,19 +5,19 @@ from itertools import combinations, product
 from lib import F, RUNS, check, mc, np, rng
 
 
-@check("m01-p01", "перебор")
-def rows(a, b, c):
+@check("m01-p11", "перебор")
+def apart(a, b, c):
     @lru_cache(None)
-    def go(x, y, z):
+    def go(x, y, z, red):
         if x == y == z == 0:
             return 1
-        return (go(x - 1, y, z) if x else 0) + (go(x, y - 1, z) if y else 0) + (go(x, y, z - 1) if z else 0)
-    return go(a, b, c)
+        return (go(x - 1, y, z, True) if x and not red else 0) + (go(x, y - 1, z, False) if y else 0) + (go(x, y, z - 1, False) if z else 0)
+    return go(a, b, c, False)
 
 
-@check("m01-p02", "перебор")
-def coins(n, k):
-    return sum(1 for s in product(range(n + 1), repeat=k) if sum(s) == n)
+@check("m01-p12", "перебор")
+def coins(n, k, m):
+    return sum(1 for s in product(range(m + 1), repeat=k) if sum(s) == n)
 
 
 @check("m01-p03", "перебор")

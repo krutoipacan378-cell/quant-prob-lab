@@ -26,8 +26,16 @@ export const Tex = memo(({ t, block = false }: { t: string; block?: boolean }) =
 ))
 
 function inline(s: string): ReactNode[] {
-  return s.split(/((?<!\\)\$[^$]+?(?<!\\)\$|\*\*[^*]+\*\*)/g).map((part, i) => {
-    if (part.startsWith('$') && part.length > 1) return <Tex key={i} t={part.slice(1, -1)} />
+  const parts = s.split(/((?<!\\)\$[^$]+?(?<!\\)\$|\*\*[^*]+\*\*)/g)
+  return parts.map((part, i) => {
+    if (part.startsWith('$') && part.length > 1) {
+      // знак препинания не отрывается от короткой формулы
+      const mark = part.length < 26 && /^[,.;:?!)»]+/.exec(parts[i + 1] ?? '')
+      const tex = <Tex key={i} t={part.slice(1, -1)} />
+      if (!mark) return tex
+      parts[i + 1] = parts[i + 1].slice(mark[0].length)
+      return <span key={i} className="nobr">{tex}{mark[0]}</span>
+    }
     if (part.startsWith('**')) return <b key={i}>{part.slice(2, -2)}</b>
     return <Fragment key={i}>{glue(part.replace(/\\\$/g, '$'))}</Fragment>
   })

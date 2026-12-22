@@ -9,6 +9,7 @@ import { ProgressScreen } from './screens/ProgressScreen.tsx'
 import { Review } from './screens/Review.tsx'
 import { Today } from './screens/Today.tsx'
 import { Icon, type IconName } from './ui/kit.tsx'
+import { Brand } from './ui/Field.tsx'
 
 const NAV: { id: string; t: string; icon: IconName }[] = [
   { id: '', t: 'Сегодня', icon: 'today' },
@@ -27,10 +28,12 @@ export function App() {
   const due = dueIds(p).length
   const focus = (page === 'm' && (sub === 'practice' || sub === 'boss')) || (page === 'review' && arg === 'go')
   const theme = p.settings.theme
+  // над картинкой модуля верхняя полоса прозрачная
+  const stage = !['modules', 'review', 'progress'].includes(page) && (page !== 'm' || MODULES[Number(arg)])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name=theme-color]')!.setAttribute('content', theme === 'dark' ? '#12211b' : '#dce6da')
+    document.querySelector('meta[name=theme-color]')!.setAttribute('content', theme === 'dark' ? '#12151b' : '#f1f3f6')
     dispatchEvent(new Event('themechange'))
   }, [theme])
   const path = route.slice(0, 3).join('/')
@@ -40,9 +43,9 @@ export function App() {
   useEffect(() => { document.title = `${title} | Quant Prob Lab` }, [title])
 
   return (
-    <div className={`app${focus ? ' app--focus' : ''}`}>
+    <div className={`app${focus ? ' app--focus' : ''}${stage ? ' app--stage' : ''}`}>
       <nav className="nav" aria-label="Основная">
-        <a className="nav__brand" href="#/">Quant<br />Prob Lab</a>
+        <a className="nav__brand" href="#/"><Brand />Quant Prob Lab</a>
         {NAV.map((n) => (
           <a key={n.id} className="nav__link" href={`#/${n.id}`} aria-current={page === n.id || (page === 'm' && n.id === 'modules') ? 'page' : undefined}>
             <Icon n={n.icon} /><span>{n.t}</span>
@@ -50,7 +53,7 @@ export function App() {
           </a>
         ))}
         <div className="nav__foot">
-          <button className="btn btn--quiet" type="button" onClick={toggleTheme}><Icon n="theme" />Сменить тему</button>
+          <button className="btn btn--icon" type="button" onClick={toggleTheme} aria-label="Сменить тему" title="Сменить тему"><Icon n="theme" /></button>
         </div>
       </nav>
       <main className="app__main">

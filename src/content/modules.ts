@@ -2,20 +2,21 @@
 import { fill } from '../engine/problem.ts'
 import type { ModuleContent, Notes, Params, Problem } from '../engine/types.ts'
 
-export type ModuleMeta = { id: string; short: string; n: number; title: string; en: string; about: string; weeks: number }
+export type ModuleMeta = { id: string; short: string; /** название с местами переноса, для крупного набора */ name: string; n: number; title: string; en: string; about: string; weeks: number }
 
 // короткие имена для столбиков карты, \u00ad отмечает место переноса
 const SHORT = ['Мост', 'Комби\u00adнаторика', 'Вероят\u00adность', 'Вели\u00adчины', 'Распре\u00adделения', 'Дис\u00adперсия', 'Про\u00adцессы', 'Пределы', 'Стати\u00adстика', 'Игры', 'Квант']
+const NAME: Record<number, string> = { 1: 'Комбина\u00adторика', 4: 'Распре\u00adделения', 7: 'Предельные теоремы', 10: 'Квант-специ\u00adфика' }
 const M = (n: number, title: string, en: string, weeks: number, about: string): ModuleMeta =>
-  ({ id: `m${String(n).padStart(2, '0')}`, n, title, en, weeks, about, short: SHORT[n] })
+  ({ id: `m${String(n).padStart(2, '0')}`, n, title, en, weeks, about, short: SHORT[n], name: NAME[n] ?? title })
 
 export const MODULES: ModuleMeta[] = [
   M(0, 'Мост', 'Prerequisites', 0.5, 'Множества, ряды, производные и интегралы для плотностей'),
   M(1, 'Комбинаторика', 'Combinatorics', 1, 'Звёзды и чёрточки, включения-исключения, рекурсии'),
-  M(2, 'Основы вероятности', 'Probability', 1, 'Условная вероятность, Байес, независимость'),
+  M(2, 'Основы вероятности', 'Probability', 1, 'Совпадения, условная вероятность, Байес'),
   M(3, 'Случайные величины', 'Random variables', 1, 'Матожидание, линейность, индикаторы'),
   M(4, 'Распределения', 'Distributions', 1, 'От Бернулли до нормального, порядковые статистики'),
-  M(5, 'Дисперсия и корреляция', 'Variance and correlation', 1, 'Ковариация, неравенства Маркова и Чебышёва'),
+  M(5, 'Дисперсия и корреляция', 'Variance and correlation', 1, 'Полная дисперсия, прогноз, портфель, хвосты'),
   M(6, 'Случайные процессы', 'Stochastic processes', 1, 'Цепи Маркова, разорение игрока, мартингалы'),
   M(7, 'Предельные теоремы', 'Limit theorems', 0.5, 'Закон больших чисел и ЦПТ'),
   M(8, 'Статистика', 'Statistics', 1.5, 'Оценки, интервалы, гипотезы, регрессия'),

@@ -4,20 +4,19 @@ from itertools import product
 from lib import F, MC, RUNS, check, integ, math, mc, np, rng
 
 
-@check("m04-p01", "перебор")
-def heads(n, k):
-    return F(sum(1 for s in product((0, 1), repeat=n) if sum(s) == k), 2**n)
+@check("m04-p11", "перебор")
+def tie(n):
+    return F(sum(1 for s in product((0, 1), repeat=2 * n) if sum(s[:n]) == sum(s[n:])), 4**n)
 
 
-@check("m04-p02", "дроби")
-def series(p):
-    p = F(p)
-
-    def win(a, b):
-        if a == 2 or b == 2:
-            return F(a == 2)
-        return p * win(a + 1, b) + (1 - p) * win(a, b + 1)
-    return win(0, 0)
+@check("m04-p12", "численно")
+def deuce(p):
+    """Разница очков от -2 до 2, шагаем, пока почти вся вероятность не осядет на краях."""
+    p = float(F(p))
+    d = np.array([0, 0, 1.0, 0, 0])
+    for _ in range(2000):
+        d = np.array([d[0] + (1 - p) * d[1], (1 - p) * d[2], p * d[1] + (1 - p) * d[3], p * d[2], d[4] + p * d[3]])
+    return float(d[4])
 
 
 @check("m04-p03", "Монте-Карло")

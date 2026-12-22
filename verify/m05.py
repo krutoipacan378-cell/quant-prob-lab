@@ -1,4 +1,4 @@
-"""Модуль 5. Дисперсия, ковариация, корреляция, неравенства."""
+"""Модуль 5. Полная дисперсия, портфель, прогноз, границы хвостов."""
 from itertools import combinations, product
 
 from lib import F, MC, RUNS, check, math, mc, np, rng
@@ -10,65 +10,44 @@ def cov(pairs):
     return F(sum(x * y for x, y in pairs), n) - F(sum(x for x, _ in pairs), n) * F(sum(y for _, y in pairs), n)
 
 
-@check("m05-p01", "перебор")
-def die(s):
-    return cov([(x, x) for x in range(1, s + 1)])
+@check("m05-p11", "дроби")
+def coins_on_die(s):
+    """Точное распределение числа орлов."""
+    dist = {}
+    for n in range(1, s + 1):
+        for k in range(n + 1):
+            dist[k] = dist.get(k, 0) + F(math.comb(n, k), 2**n * s)
+    mean = sum(k * p for k, p in dist.items())
+    return sum((k - mean) ** 2 * p for k, p in dist.items())
 
 
-@check("m05-p02", "Монте-Карло")
-def weighted(a, b, u, v):
-    """X двузначная, Y нормальная: ответ не должен зависеть от вида распределения."""
-    r = rng()
-    x = r.choice([-1.0, 1.0], RUNS) * math.sqrt(u) + 7
-    y = r.normal(-3, math.sqrt(v), RUNS)
-    z = a * x - b * y
-    return mc((z - (7 * a + 3 * b)) ** 2)
+@check("m05-p12", "дроби")
+def min_risk(a, b, r):
+    """Вершина параболы по трём точкам, без производной."""
+    def var(w):
+        return w * w * a * a + (1 - w) ** 2 * b * b + 2 * w * (1 - w) * F(r) * a * b
+    y0, y1, y2 = var(F(0)), var(F(1)), var(F(2))
+    second = y2 - 2 * y1 + y0
+    return -((y1 - y0) - second / 2) / second
 
 
-@check("m05-p03", "численно")
-def portfolio(a, b, r):
-    m = np.array([[a * a, float(F(r)) * a * b], [float(F(r)) * a * b, b * b]])
-    w = np.ones(2)
-    return math.sqrt(w @ m @ w)
+@check("m05-p13", "численно")
+def all_against_all(n):
+    """Наименьшее r, при котором у матрицы корреляций нет отрицательных собственных чисел."""
+    lo, hi = -1.0, 0.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        good = np.linalg.eigvalsh(np.full((n, n), mid) + (1 - mid) * np.eye(n))[0] >= 0
+        lo, hi = (lo, mid) if good else (mid, hi)
+    return hi
 
 
-@check("m05-p03", "Монте-Карло")
-def portfolio_mc(a, b, r):
-    """Проверяем саму сигму: средний квадрат, делённый на неё (дельта-метод не нужен, берём много данных)."""
-    g, r = rng(), float(F(r))
-    z = g.normal(size=(RUNS, 2))
-    s = a * z[:, 0] + b * (r * z[:, 0] + math.sqrt(1 - r * r) * z[:, 1])
-    var = float((s**2).mean())
-    sd = math.sqrt(var)
-    return MC(sd, float((s**2).std()) / math.sqrt(RUNS) / (2 * sd), RUNS)
-
-
-@check("m05-p04", "численно")
-def part(n):
-    """Точные ковариации: сумму остальных кубиков накапливаем свёрткой."""
-    rest = {0: F(1)}
-    for _ in range(n - 1):
-        new = {}
-        for s, p in rest.items():
-            for x in range(1, 7):
-                new[s + x] = new.get(s + x, 0) + p / 6
-        rest = new
-    pts = [(x, x + s, p / 6) for x in range(1, 7) for s, p in rest.items()]
-
-    def e(f):
-        return sum(p * f(x, t) for x, t, p in pts)
-    ex, et = e(lambda x, t: x), e(lambda x, t: t)
-    return float(e(lambda x, t: x * t) - ex * et) / math.sqrt((e(lambda x, t: x * x) - ex**2) * (e(lambda x, t: t * t) - et**2))
-
-
-@check("m05-p05", "дроби")
-def chebyshev(m, s, d):
-    """Граница достигается: значения m−d, m, m+d с дисперсией ровно s². Больше неё быть не может: d²·P ≤ s²."""
-    tail = F(s * s, d * d)
-    values = [(m - d, tail / 2), (m, 1 - tail), (m + d, tail / 2)]
-    assert sum(p for _, p in values) == 1 and sum(x * p for x, p in values) == m
-    assert sum((x - m) ** 2 * p for x, p in values) == s * s
-    return sum(p for x, p in values if abs(x - m) >= d)
+@check("m05-p14", "перебор")
+def head_pairs(n):
+    x = np.arange(2**n)
+    y = x & (x >> 1)
+    cnt = sum((y >> i) & 1 for i in range(n))
+    return F(int((cnt**2).sum()), 2**n) - F(int(cnt.sum()), 2**n) ** 2
 
 
 @check("m05-p06", "дроби")
@@ -86,15 +65,24 @@ def spades(n, a, k):
     return sum((t - mean) ** 2 * p for t, p in dist.items())
 
 
-@check("m05-p07", "дроби")
-def hedge(a, b, r):
-    """Вершина параболы по трём точкам, без производной."""
-    def var(h):
-        return F(a * a) - 2 * h * F(r) * a * b + h * h * b * b
-    y0, y1, y2 = var(F(0)), var(F(1)), var(F(2))
-    second = y2 - 2 * y1 + y0
-    slope = (y1 - y0) - second / 2
-    return -slope / second
+@check("m05-p16", "численно")
+def no_profit_day(m, s):
+    """Сверху: P(X ≤ 0) ≤ E(X − m − t)² / (m + t)², берём лучшее t. Снизу: пример из двух значений."""
+    t = np.linspace(0, 200, 2_000_001)
+    upper = float(((s * s + t * t) / (m + t) ** 2).min())
+    p = F(s * s, s * s + m * m)
+    big = F(s * s + m * m, m)
+    assert (1 - p) * big == m and (1 - p) * big**2 - m * m == s * s
+    assert abs(upper - float(p)) < 1e-6
+    return upper
+
+
+@check("m05-p17", "численно")
+def analyst(m, u, v, x):
+    """Апостериорное среднее на сетке."""
+    g = np.linspace(m - 12 * math.sqrt(u), m + 12 * math.sqrt(u), 200_001)
+    w = np.exp(-((g - m) ** 2) / (2 * u) - (x - g) ** 2 / (2 * v))
+    return float((g * w).sum() / w.sum())
 
 
 @check("m05-p08", "перебор")
@@ -114,3 +102,4 @@ def triple(a, b, **_):
         mid = (lo + hi) / 2
         lo, hi = (lo, mid) if ok(mid) else (mid, hi)
     return hi
+

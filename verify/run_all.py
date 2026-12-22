@@ -21,7 +21,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 from lib import CHECKS, F, MC, close, deriv, integ  # noqa: E402
 
 NS = {**{k: getattr(math, k) for k in dir(math) if not k.startswith("_")},
-      "permutations": itertools.permutations, "product": itertools.product, "F": F, "close": close, "integ": integ, "deriv": deriv}
+      "math": math, "permutations": itertools.permutations, "combinations": itertools.combinations, "product": itertools.product, "F": F, "close": close, "integ": integ, "deriv": deriv}
 
 
 def agrees(got, case):

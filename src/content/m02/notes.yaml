@@ -5,24 +5,24 @@ sections:
     en: events
     topic: events
     blocks:
-      - rule: 'Все исходы равновозможны: дели число подходящих исходов на число всех.'
-      - name: Классическая вероятность
-        formula: 'P(A) = \dfrac{|A|}{|\Omega|}'
-        lead: 'Два кубика, сумма 7. Подходят 6 пар из 36:'
-        example: 'P = \dfrac{6}{36} = \dfrac{1}{6}'
-        check: 'F(sum(1 for a in range(1, 7) for b in range(1, 7) if a + b == 7), 36) == F(1, 6)'
-      - rule: 'Кубики различай, даже если на вид они одинаковы: (1, 2) и (2, 1) это два разных исхода.'
-      - rule: '«Хотя бы один» почти всегда проще считать через «ни одного».'
-      - name: Дополнение (complement)
-        formula: 'P(\overline{A}) = 1 - P(A)'
-        lead: 'Три монеты, хотя бы один орёл:'
-        example: '1 - \dfrac{1}{8} = \dfrac{7}{8}'
-        check: 'F(sum(1 for s in product((0, 1), repeat=3) if any(s)), 8) == F(7, 8)'
-      - name: Объединение (union)
-        formula: '\begin{aligned} & P(A \cup B) = \\ & P(A) + P(B) - P(A \cap B) \end{aligned}'
-        lead: 'Карта из 52: туз или пика.'
-        example: '\dfrac{4}{52} + \dfrac{13}{52} - \dfrac{1}{52} = \dfrac{4}{13}'
-        check: 'F(sum(1 for r in range(13) for s in range(4) if r == 0 or s == 0), 52) == F(4, 13)'
+      - rule: 'Исходы равновозможны: дели подходящие на все. Если в знаменателе порядок важен, он важен и в числителе.'
+      - name: Все разные
+        formula: 'P = \dfrac{N(N - 1)\dots(N - k + 1)}{N^k}'
+        lead: 'Три кубика, все числа разные:'
+        example: '\dfrac{6 \cdot 5 \cdot 4}{216} = \dfrac{5}{9}'
+        check: 'F(sum(1 for t in product(range(6), repeat=3) if len(set(t)) == 3), 216) == F(5, 9)'
+      - rule: 'При большом $N$ считай пары. Их $\dfrac{k(k - 1)}{2}$, каждая совпадает с вероятностью $\dfrac{1}{N}$, и число совпадений почти пуассоновское.'
+      - name: Дни рождения (birthday problem)
+        formula: 'P(\text{совпадение}) \approx 1 - e^{-\dfrac{k(k - 1)}{2N}}'
+        lead: '23 человека, 365 дней. Точный ответ 0.507, в уме:'
+        example: '1 - e^{-\dfrac{253}{365}} \approx 0.500'
+        check: 'abs(1 - math.exp(-F(253, 365)) - 0.5) < 5e-4 and abs(1 - math.prod((365 - i) / 365 for i in range(23)) - 0.507) < 5e-4'
+      - rule: 'Хотя бы одно из зависимых событий: включения-исключения, знаки чередуются.'
+      - name: Хотя бы одно письмо в своём конверте
+        formula: '\begin{aligned} P &= 1 - \dfrac{1}{2!} + \dfrac{1}{3!} - \dots \\[6pt] &\to 1 - \dfrac{1}{e} \approx 0.632 \end{aligned}'
+        lead: 'Четыре письма:'
+        example: '1 - \dfrac{1}{2} + \dfrac{1}{6} - \dfrac{1}{24} = \dfrac{5}{8}'
+        check: 'F(sum(1 for t in permutations(range(4)) if any(i == x for i, x in enumerate(t))), 24) == F(5, 8)'
 
   - title: Условная вероятность
     en: conditional probability

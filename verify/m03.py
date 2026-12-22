@@ -4,9 +4,10 @@ from itertools import product
 from lib import F, RUNS, check, mc, np, rng
 
 
-@check("m03-p01", "перебор")
-def square(s):
-    return F(sum(x * x for x in range(1, s + 1)), s)
+@check("m03-p11", "дроби")
+def bank(m):
+    """200 бросков с запасом, остаток целиком уходит в последний член."""
+    return sum(F(min(2**k, 2**m), 2**k) for k in range(1, 200)) + F(2**m, 2**199)
 
 
 @check("m03-p02", "перебор")

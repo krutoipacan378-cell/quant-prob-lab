@@ -12,11 +12,11 @@ export function NotesView({ m, notes, at }: { m: ModuleMeta; notes: Notes; at?: 
     if (at) document.fonts.ready.then(() => document.getElementById(`t-${at}`)?.scrollIntoView())
   }, [at])
   return (
-    <article className="notes sheet" ref={box}>
-      <header className="notes__head"><h2 className="notes__title">{m.about}</h2></header>
+    <article className="notes" ref={box}>
       <nav className="toc" aria-label="Темы конспекта">
         {notes.sections.map((s) => <a key={s.topic} href={`#/m/${m.n}/notes/${s.topic}`} onClick={() => document.getElementById(`t-${s.topic}`)?.scrollIntoView()}><Inline s={s.title} /></a>)}
       </nav>
+      <div>
       {notes.sections.map((s) => (
         <section className="topic" id={`t-${s.topic}`} key={s.topic}>
           <h2 className="topic__title"><Inline s={s.title} /></h2>
@@ -34,6 +34,7 @@ export function NotesView({ m, notes, at }: { m: ModuleMeta; notes: Notes; at?: 
       ))}
       <div className="notes__end">
         <a className="btn btn--primary" href={`#/m/${m.n}/sim`} onClick={() => update((p) => readNotes(p, m.id))}>Конспект записан, к симуляции</a>
+      </div>
       </div>
     </article>
   )

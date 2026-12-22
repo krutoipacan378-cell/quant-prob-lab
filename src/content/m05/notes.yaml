@@ -1,90 +1,96 @@
 title: Дисперсия и корреляция
 en: Variance and correlation
 sections:
-  - title: Дисперсия
-    en: variance, standard deviation
-    topic: variance
-    blocks:
-      - rule: 'Дисперсия это средний квадрат отклонения от среднего. Корень из неё, $\sigma$, измеряется в тех же единицах, что и сама величина.'
-      - name: Дисперсия
-        formula: '\begin{aligned} \operatorname{Var}(X) &= E\left[(X - E[X])^2\right] \\ &= E[X^2] - \left(E[X]\right)^2 \end{aligned}'
-        lead: 'Монета: $X = 0$ или $X = 1$.'
-        example: '\dfrac{0 + 1}{2} - \left(\dfrac{1}{2}\right)^2 = \dfrac{1}{4}'
-        check: 'F(1, 2) - F(1, 2)**2 == F(1, 4)'
-      - rule: 'Сдвиг разброса не меняет. Множитель выходит в квадрате.'
-      - name: Линейное преобразование
-        formula: '\operatorname{Var}(aX + b) = a^2 \operatorname{Var}(X)'
-        lead: 'Та же монета, но платят $10X + 3$:'
-        example: '10^2 \cdot \dfrac{1}{4} = 25'
-        check: 'F(3**2 + 13**2, 2) - F(3 + 13, 2)**2 == 25'
-
   - title: Дисперсия суммы
     en: variance of a sum
     topic: sums
     blocks:
-      - rule: 'Дисперсии независимых величин складываются. И для суммы, и для разности.'
-      - name: Независимые величины
-        formula: '\begin{aligned} & \operatorname{Var}(X \pm Y) = \\ & \operatorname{Var}(X) + \operatorname{Var}(Y) \end{aligned}'
-        lead: 'Разность двух монет 0 или 1:'
-        example: '\dfrac{1}{4} + \dfrac{1}{4} = \dfrac{1}{2}'
-        check: 'F(sum((a - b)**2 for a in (0, 1) for b in (0, 1)), 4) == F(1, 2)'
-      - rule: 'Биномиальная величина это сумма $n$ независимых индикаторов, у каждого дисперсия $p(1 - p)$.'
-      - name: Дисперсия биномиальной
-        formula: '\operatorname{Var}(X) = np(1 - p)'
-        lead: '100 честных монет:'
-        example: '100 \cdot \dfrac{1}{4} = 25, \quad \sigma = 5'
-        check: 'F(sum(comb(100, k) * k * k for k in range(101)), 2**100) - 50**2 == 25'
-      - rule: '$\sigma$ суммы растёт как $\sqrt{n}$, а среднее как $n$. Поэтому много мелких независимых ставок надёжнее одной большой.'
+      - rule: 'Независимые дисперсии просто складываются. На собеседовании величины почти всегда зависимы, и тогда нужна ковариация. Скобки в ней раскрываются, как при умножении.'
+      - name: Сумма с весами
+        formula: '\begin{aligned} & \operatorname{Var}(aX + bY) = \\ & a^2\operatorname{Var}(X) + b^2\operatorname{Var}(Y) \\ & + 2ab\operatorname{Cov}(X, Y) \end{aligned}'
+        lead: 'Дисперсии 4 и 9, ковариация $-2$. Для $X - 2Y$:'
+        example: '4 + 4 \cdot 9 - 4 \cdot (-2) = 48'
+        check: '1*4 + (-2)**2*9 + 2*1*(-2)*(-2) == 48'
+      - rule: 'Спрашивают дисперсию количества? Разбей его на индикаторы. Для пары индикаторов $\operatorname{Cov} = P(A \cap B) - P(A)\,P(B)$.'
+      - name: Сумма n одинаково связанных величин
+        formula: '\operatorname{Var} = n\,v + n(n - 1)\,c'
+        lead: '5 писем случайно разложили по 5 конвертам. Число совпадений: дисперсия одного индикатора $v = \dfrac{4}{25}$, ковариация пары $c = \dfrac{1}{20} - \dfrac{1}{25} = \dfrac{1}{100}$.'
+        example: '5 \cdot \dfrac{4}{25} + 20 \cdot \dfrac{1}{100} = 1'
+        check: 'F(sum(sum(i == x for i, x in enumerate(p))**2 for p in permutations(range(5))), 120) - 1 == 1'
+      - rule: 'При любом числе писем от двух и среднее, и дисперсия равны 1. Поэтому число совпадений похоже на Пуассона с $\lambda = 1$.'
 
-  - title: Ковариация
-    en: covariance
-    topic: covariance
+  - title: Полная дисперсия
+    en: law of total variance
+    topic: total
     blocks:
-      - rule: 'Ковариация показывает, двигаются ли величины вместе. Плюс: вместе. Минус: в разные стороны.'
-      - name: Ковариация
-        formula: '\begin{aligned} & \operatorname{Cov}(X, Y) = \\ & E[XY] - E[X]\,E[Y] \end{aligned}'
-        lead: 'Один бросок монеты: $X$ это орёл, $Y$ это решка. Вместе они не бывают:'
-        example: '0 - \dfrac{1}{2} \cdot \dfrac{1}{2} = -\dfrac{1}{4}'
-        check: 'F(sum(x * (1 - x) for x in (0, 1)), 2) - F(1, 4) == -F(1, 4)'
-      - rule: '$\operatorname{Cov}(X, X) = \operatorname{Var}(X)$. Скобки раскрываются, как в обычной алгебре.'
-      - name: Дисперсия любой суммы
-        formula: '\begin{aligned} & \operatorname{Var}(X + Y) = \\ & \operatorname{Var}(X) + \operatorname{Var}(Y) \\ & + 2\operatorname{Cov}(X, Y) \end{aligned}'
-        lead: 'Орёл плюс решка всегда равно 1, разброса нет:'
-        example: '\dfrac{1}{4} + \dfrac{1}{4} - 2 \cdot \dfrac{1}{4} = 0'
-        check: 'F(1, 4) + F(1, 4) + 2 * F(-1, 4) == 0'
+      - rule: 'Величина разыгрывается в два шага: сначала режим $X$, потом значение $Y$. Разброс складывается из среднего разброса внутри режимов и разброса средних между режимами.'
+      - name: Закон полной дисперсии (Eve's law)
+        formula: '\begin{aligned} & \operatorname{Var}(Y) = \\ & E\left[\operatorname{Var}(Y \mid X)\right] + \operatorname{Var}\left(E[Y \mid X]\right) \end{aligned}'
+        lead: 'Спокойный день: среднее 4, $\sigma = 1$. Нервный день: среднее 0, $\sigma = 3$. Шансы равны:'
+        example: '\dfrac{1 + 9}{2} + 2^2 = 9'
+        check: 'F(1 + 16 + 9 + 0, 2) - 2**2 == 9 == F(1 + 9, 2) + 4'
+      - rule: 'Частый случай: складываем $N$ независимых величин, а само $N$ случайно и от них не зависит.'
+      - name: Сумма случайного числа слагаемых
+        formula: '\operatorname{Var}(S) = E[N]\,\sigma^2 + \operatorname{Var}(N)\,\mu^2'
+        lead: 'Сделок за день в среднем 10, дисперсия их числа тоже 10. Одна сделка даёт в среднем 2, $\sigma = 3$:'
+        example: '10 \cdot 9 + 10 \cdot 4 = 130'
+        check: '10 * 3**2 + 10 * 2**2 == 130'
 
-  - title: Корреляция
-    en: correlation
-    topic: correlation
+  - title: Проекция и прогноз
+    en: projection, best predictor
+    topic: projection
     blocks:
-      - rule: 'Ковариация зависит от единиц измерения. Подели на обе $\sigma$, и останется число от $-1$ до 1.'
-      - name: Корреляция
-        formula: '\rho = \dfrac{\operatorname{Cov}(X, Y)}{\sigma_X\,\sigma_Y}, \quad -1 \le \rho \le 1'
-        lead: 'Ковариация 6, $\sigma_X = 3$, $\sigma_Y = 4$:'
-        example: '\rho = \dfrac{6}{3 \cdot 4} = \dfrac{1}{2}'
-        check: 'F(6, 3 * 4) == F(1, 2)'
-      - rule: 'Независимые величины не коррелируют. Обратное неверно: $\rho$ видит только линейную связь.'
-      - rule: 'Корреляция это косинус угла между величинами. Не всякие три корреляции совместимы: углы должны сложиться в пространстве.'
-      - name: Линейная связь
+      - rule: 'Представь величины со средним 0 как векторы: длина это $\sigma$, корреляция это косинус угла. Прогноз $Y$ по $X$ это проекция одного вектора на другой.'
+      - name: Лучший линейный прогноз и его ошибка
+        formula: '\begin{aligned} & \beta = \dfrac{\operatorname{Cov}(X, Y)}{\operatorname{Var}(X)} = \rho\,\dfrac{\sigma_Y}{\sigma_X} \\[4pt] & \sigma_{\text{ост}} = \sigma_Y\sqrt{1 - \rho^2} \end{aligned}'
+        lead: '$\rho = \dfrac{3}{5}$, $\sigma_X = 2$, $\sigma_Y = 10$:'
+        example: '\beta = \dfrac{3}{5} \cdot \dfrac{10}{2} = 3, \quad \sigma_{\text{ост}} = 8'
+        check: 'F(3, 5) * F(10, 2) == 3 and 10**2 * (1 - F(3, 5)**2) == 8**2'
+      - rule: 'Корреляция 0.6 убирает всего 20% $\sigma$. Чтобы убрать половину, нужна корреляция около 0.87.'
+      - name: Как собрать величину с нужной корреляцией
         formula: 'Y = \rho X + \sqrt{1 - \rho^2}\,Z'
         lead: '$X$ и $Z$ независимы, у обеих дисперсия 1. При $\rho = \dfrac{3}{5}$ дисперсия $Y$ тоже 1:'
         example: '\left(\dfrac{3}{5}\right)^2 + \left(\dfrac{4}{5}\right)^2 = 1'
         check: 'F(3, 5)**2 + F(4, 5)**2 == 1'
+      - rule: 'Видишь не $X$, а сигнал $S = X + \text{шум}$? Доверяй ему на ту долю дисперсии, которая приходится на $X$.'
+      - name: Сигнал с шумом (shrinkage)
+        formula: 'E[X \mid S] = \mu + \dfrac{u}{u + v}\,(S - \mu)'
+        lead: '$X$ нормальна: $\mu = 0$, дисперсия $u = 1$. Шум нормален, его дисперсия $v = 3$. Сигнал 8:'
+        example: '0 + \dfrac{1}{1 + 3} \cdot 8 = 2'
+        check: 'F(1, 1 + 3) * 8 == 2'
 
-  - title: Неравенства
-    en: Markov, Chebyshev
-    topic: inequalities
+  - title: Портфель
+    en: portfolio variance
+    topic: portfolio
     blocks:
-      - rule: 'Известно только среднее неотрицательной величины? Большие значения не могут встречаться часто.'
-      - name: Неравенство Маркова (Markov)
-        formula: 'P(X \ge a) \le \dfrac{E[X]}{a}, \quad X \ge 0'
-        lead: 'Средняя зарплата 100. Доля тех, кто получает 400 и больше:'
-        example: 'P(X \ge 400) \le \dfrac{100}{400} = \dfrac{1}{4}'
-        check: 'F(100, 400) == F(1, 4)'
-      - rule: 'Известна ещё и $\sigma$? Примени Маркова к квадрату отклонения.'
-      - name: Неравенство Чебышёва (Chebyshev)
-        formula: 'P\left(|X - \mu| \ge k\sigma\right) \le \dfrac{1}{k^2}'
-        lead: 'Дальше двух $\sigma$ от среднего:'
-        example: 'P \le \dfrac{1}{2^2} = \dfrac{1}{4}'
-        check: 'F(1, 2**2) == F(1, 4)'
-      - rule: 'Это гарантия для любого распределения, поэтому она грубая. У нормального за $2\sigma$ лежит только 5%.'
+      - rule: 'Доля $w$ в первой бумаге, $1 - w$ во второй. Дисперсия портфеля это парабола по $w$, наименьший риск в её вершине.'
+      - name: Портфель с наименьшим риском
+        formula: 'w = \dfrac{\sigma_2^2 - c}{\sigma_1^2 + \sigma_2^2 - 2c}, \quad c = \operatorname{Cov}'
+        lead: '$\sigma_1 = 1$, $\sigma_2 = 3$, ковариация 2:'
+        example: 'w = \dfrac{9 - 2}{1 + 9 - 4} = \dfrac{7}{6}'
+        check: 'F(9 - 2, 1 + 9 - 4) == F(7, 6) and min(range(-300, 301), key=lambda k: (F(k, 60))**2 + 9 * (1 - F(k, 60))**2 + 4 * F(k, 60) * (1 - F(k, 60))) == 70'
+      - rule: 'Вес больше 1 означает, что вторую бумагу надо продать в шорт. Так бывает, когда $\rho > \dfrac{\sigma_1}{\sigma_2}$.'
+      - name: Среднее n бумаг с общей корреляцией
+        formula: '\operatorname{Var} = \sigma^2\left(\rho + \dfrac{1 - \rho}{n}\right)'
+        lead: '$\sigma = 10$, $\rho = \dfrac{1}{5}$, бумаг 16:'
+        example: '100\left(\dfrac{1}{5} + \dfrac{1}{20}\right) = 25, \quad \sigma = 5'
+        check: 'F(16 * 100 + 16 * 15 * 20, 16**2) == 25'
+      - rule: 'Сколько бумаг ни добавь, останется $\rho\sigma^2$: общий риск диверсификация не убирает. А дисперсия не бывает отрицательной, и это не даёт $\rho$ опуститься слишком низко.'
+
+  - title: Границы для хвостов
+    en: tail bounds
+    topic: tails
+    blocks:
+      - rule: 'Чебышёв: дальше $k\sigma$ от среднего лежит не больше $\dfrac{1}{k^2}$. Он считает оба хвоста сразу. Если опасен только один, есть граница точнее.'
+      - name: Неравенство Кантелли (Cantelli)
+        formula: 'P(X \le \mu - t) \le \dfrac{\sigma^2}{\sigma^2 + t^2}'
+        lead: 'Ниже среднего на одну $\sigma$ и больше. Чебышёв даёт бесполезную единицу, а здесь:'
+        example: 'P \le \dfrac{1}{1 + 1} = \dfrac{1}{2}'
+        check: 'F(1, 1 + 1) == F(1, 2)'
+      - rule: 'Точна ли граница? Построй худший случай. Здесь это величина всего с двумя значениями.'
+      - rule: 'Сумма многих независимых ограниченных шагов уходит далеко гораздо реже, чем обещает Чебышёв: граница падает экспоненциально.'
+      - name: Неравенство Хёфдинга (Hoeffding), n шагов по ±1
+        formula: 'P(S_n \ge t) \le e^{-\dfrac{t^2}{2n}}'
+        lead: '100 шагов, уйти на 40 и дальше. По Чебышёву не больше $\dfrac{1}{16}$, по Хёфдингу:'
+        example: 'e^{-8} \approx 0.000335'
+        check: 'abs(math.exp(-8) - 0.000335) < 1e-6 and sum(comb(100, k) for k in range(70, 101)) / 2**100 < math.exp(-8)'

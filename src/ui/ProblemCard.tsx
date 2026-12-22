@@ -46,11 +46,13 @@ const LOOK: Record<Feedback['kind'], { icon?: IconName; title: string }> = {
 const touch = () => matchMedia('(pointer: coarse)').matches
 const NEXT_MS = 1600
 
-export function ProblemCard({ problem, variant = 0, draft: saved, onDraft, onDone, onNext, nextLabel, exit, top, head }: {
+export function ProblemCard({ problem, variant = 0, draft: saved, onDraft, onDone, onNext, nextLabel, exit, top, head, art }: {
   problem: Problem; variant?: number
   draft?: Draft; onDraft?: (d: Draft) => void
   onDone: (q: Quality) => void; onNext: () => void
   nextLabel: string; exit: string; top: ReactNode; head: string
+  /** Картинка модуля. */
+  art: ReactNode
 }) {
   const q = useMemo(() => instantiate(problem, variant), [problem, variant])
   const [draft, setDraftState] = useState<Draft>(() => saved ?? emptyDraft())
@@ -138,14 +140,15 @@ export function ProblemCard({ problem, variant = 0, draft: saved, onDraft, onDon
 
   return (
     <div className={`problem${q.boss ? ' problem--boss' : ''}`} data-keys={keys && !finished ? 'open' : 'closed'}>
+      <div className="problem__work">
       <header className="problem__top">
         <a className="btn btn--icon" href={exit} aria-label="Выйти"><Icon n="close" /></a>
         {top}
       </header>
       <div className="problem__scroll" ref={scroll} onScroll={more}>
-        <section className={`problem__sheet${q.boss ? ' invert' : ''}`}>
+        <section className="problem__sheet">
           <h1 className="sr-only">{head}: {q.title}</h1>
-          {q.boss && <div className="problem__boss"><i className="ball ball--boss" data-r="clean" aria-hidden="true" />{head}</div>}
+          {q.boss && <div className="problem__boss">{head}<div className="problem__band stage" aria-hidden="true">{art}</div></div>}
           <div className="problem__text"><Rich s={q.text} /></div>
         </section>
         <div aria-live="polite" style={{ display: 'contents' }} onPointerDown={() => setAuto(false)} onWheel={() => setAuto(false)}>
@@ -163,6 +166,7 @@ export function ProblemCard({ problem, variant = 0, draft: saved, onDraft, onDon
                   {fb.kind === 'solution' && <Rich s={q.solution} />}
                 </div>
               )}
+              {fb.kind === 'correct' && <div className="feedback__art stage">{art}</div>}
             </div>
           )}
         </div>
@@ -192,6 +196,8 @@ export function ProblemCard({ problem, variant = 0, draft: saved, onDraft, onDon
         </div>
         <button ref={goBtn} className="btn btn--primary btn--wide" type="submit" disabled={!finished && !readable}>{finished ? nextLabel : 'Проверить'}</button>
       </form>
+      </div>
+      <aside className="problem__art stage" aria-hidden="true">{art}</aside>
     </div>
   )
 }

@@ -12,6 +12,12 @@ sections:
         lead: '$\sigma = 6$, наблюдений 9:'
         example: '\sigma_{\overline{X}} = \dfrac{6}{\sqrt{9}} = 2'
         check: '6 / sqrt(9) == 2'
+      - rule: 'Ошибка, общая для всех измерений, усреднением не убирается. Меньше неё разброс среднего не станет.'
+      - name: Общая ошибка c и своя ошибка σ
+        formula: '\sigma_{\overline{X}} = \sqrt{c^2 + \dfrac{\sigma^2}{n}}'
+        lead: '$c = 4$, $\sigma = 30$, наблюдений 100:'
+        example: '\sqrt{16 + 9} = 5'
+        check: '4**2 + F(30**2, 100) == 5**2'
       - rule: 'С суммой наоборот: её разброс растёт, но медленнее самой суммы.'
       - name: Разброс суммы
         formula: '\sigma_{S} = \sigma\sqrt{n}'

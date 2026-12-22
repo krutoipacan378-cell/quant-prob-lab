@@ -14,15 +14,15 @@ def log_pmf(n, p):
     return lg[n] - lg[k] - lg[n - k] + k * math.log(p) + (n - k) * math.log(1 - p)
 
 
-@check("m08-p01", "дроби")
-def sample_var(a, b, c):
-    """Через попарные разности. Несмещённость проверена перебором всех выборок из трёх чисел."""
-    def s2(xs):
-        return F(sum((x - y) ** 2 for x, y in combinations(xs, 2)), len(xs) * (len(xs) - 1))
-    pop = [0, 1, 5, 6]
-    mean = F(sum(pop), 4)
-    assert F(sum(s2(t) for t in product(pop, repeat=3)), 4**3) == sum((x - mean) ** 2 for x in pop) / 4
-    return s2([a, b, c])
+@check("m08-p11", "дроби")
+def two_sources(x, y, a, b):
+    """Вершина параболы дисперсии по трём точкам."""
+    def var(w):
+        return w * w * a * a + (1 - w) ** 2 * b * b
+    y0, y1, y2 = var(F(0)), var(F(1)), var(F(2))
+    second = y2 - 2 * y1 + y0
+    w = -((y1 - y0) - second / 2) / second
+    return w * x + (1 - w) * y
 
 
 @check("m08-p02", "численно")

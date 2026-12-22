@@ -113,11 +113,18 @@ const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const nat = (x: unknown) => Number.isInteger(x) && (x as number) >= 0
 
+/** Эти задачи заменены более сложными. Номера больше не используем, старые записи о них отбрасываем. */
+const RETIRED = new Set([
+  'm00-p01', 'm01-p01', 'm01-p02', 'm02-p01', 'm02-p03', 'm03-p01',
+  'm04-p01', 'm04-p02', 'm05-p01', 'm05-p02', 'm05-p03', 'm05-p04',
+  'm05-p05', 'm05-p07', 'm07-p01', 'm08-p01',
+])
+
 /** Разбирает сохранённые данные. Возвращает null, если это не файл прогресса; битые записи отбрасывает. */
 export function parseProgress(raw: unknown): Progress | null {
   if (!isObj(raw) || raw.version !== 1 || !isObj(raw.solved)) return null
   const pick = <T>(x: unknown, ok: (v: unknown) => boolean) =>
-    Object.fromEntries(Object.entries(isObj(x) ? x : {}).filter(([, v]) => ok(v))) as Record<string, T>
+    Object.fromEntries(Object.entries(isObj(x) ? x : {}).filter(([k, v]) => !RETIRED.has(k) && ok(v))) as Record<string, T>
   return {
     version: 1,
     solved: pick(raw.solved, (v) => isObj(v) && ['clean', 'hinted', 'shown'].includes(v.quality as string) && nat(v.wrongs) && DAY.test(String(v.at))),

@@ -1,10 +1,10 @@
-import { useId, useRef, type ReactNode } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { problemsOf } from '../content/modules.ts'
 import { mastery, type Progress, type ProblemRecord } from '../engine/progress.ts'
 
 const ICONS = {
-  today: '<circle cx="12" cy="6" r="3"/><path d="M4 20h16M7 16.5v.01M12 16.5v.01M17 16.5v.01M12 12.500v.01"/>',
-  modules: '<path d="M5 20V9M12 20V4M19 20v-7"/>',
+  today: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2.500"/>',
+  modules: '<path d="M4 4h7v7H4zM16.500 4l4 7h-8zM4 13.500h7v7H4z"/><circle cx="16.500" cy="17" r="3.500"/>',
   review: '<path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v4.500h4.500"/>',
   progress: '<path d="M4 4v16h16M8 15l3.500-4 3 2.500L20 7"/>',
   theme: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/>',
@@ -21,35 +21,27 @@ export const Icon = ({ n }: { n: IconName }) => (
   <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[n] }} />
 )
 
-// ---------- шарики ----------
+// ---------- метки задач ----------
+export type Look = 'clean' | 'hint' | 'solution'
 const R = { clean: 'clean', hinted: 'hint', shown: 'solution' } as const
-const lookOf = (r?: ProblemRecord) => (!r ? undefined : r.recovered ? 'clean' : R[r.quality])
+export const lookOf = (r?: ProblemRecord): Look | undefined => (!r ? undefined : r.recovered ? 'clean' : R[r.quality])
 
-export function Ball({ rec, boss, now, fresh }: { rec?: ProblemRecord; boss?: boolean; now?: boolean; fresh?: boolean }) {
-  return <span aria-hidden="true" data-r={lookOf(rec)} className={`ball${boss ? ' ball--boss' : ''}${now ? ' ball--now' : ''}${fresh ? ' ball--new' : ''}`} />
-}
-/** Ряд шариков модуля. Босс последний. У модуля без содержания показываем только места. */
-export function moduleBalls(p: Progress, mod: string, opts: { now?: string; fresh?: (id: string) => boolean } = {}) {
-  const list = problemsOf(mod)
-  if (!list.length) return Array.from({ length: 8 }, (_, i) => <Ball key={i} boss={i === 7} />)
-  return list.map((q) => <Ball key={q.id} rec={p.solved[q.id]} boss={q.boss} now={q.id === opts.now} fresh={opts.fresh?.(q.id)} />)
-}
 export const modulePct = (p: Progress, mod: string) => mastery(p, problemsOf(mod))
-export function Balls(props: { p: Progress; mod: string; now?: string; fresh?: string }) {
-  const list = problemsOf(props.mod), done = list.filter((q) => props.p.solved[q.id]).length
+/** Ряд меток модуля: восемь задач и босс. */
+export function Marks({ p, mod, now }: { p: Progress; mod: string; now?: string }) {
+  const list = problemsOf(mod), done = list.filter((q) => p.solved[q.id]).length
   return (
-    <span className="balls" role="img" aria-label={`Решено ${done} из ${list.length}`}>
-      {moduleBalls(props.p, props.mod, { now: props.now, fresh: (id) => id === props.fresh })}
+    <span className="marks" role="img" aria-label={`Решено ${done} из ${list.length}`}>
+      {list.map((q) => <i key={q.id} className={`mark${q.boss ? ' mark--boss' : ''}${q.id === now ? ' mark--now' : ''}`} data-r={lookOf(p.solved[q.id])} />)}
     </span>
   )
 }
 export const Legend = () => (
   <div className="legend" role="group" aria-label="Обозначения">
-    <span><i className="ball" data-r="clean" />чисто</span>
-    <span><i className="ball" data-r="hint" />с подсказкой</span>
-    <span><i className="ball" data-r="solution" />с решением</span>
-    <span><i className="ball" />впереди</span>
-    <span><i className="ball ball--boss" style={{ ['--d' as string]: '16px' }} />босс</span>
+    <span><i className="mark" data-r="clean" />чисто</span>
+    <span><i className="mark" data-r="hint" />с подсказкой</span>
+    <span><i className="mark" data-r="solution" />с решением</span>
+    <span><i className="mark" />впереди</span>
   </div>
 )
 
@@ -93,3 +85,10 @@ export function plural(n: number, one: string, few: string, many: string) {
   return `${n} ${a > 10 && a < 20 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many}`
 }
 export const tasks = (n: number) => plural(n, 'задача', 'задачи', 'задач')
+
+/** Широкий экран: тот же порог, что и в CSS. */
+export function useWide() {
+  const q = '(min-width: 900px)', [on, set] = useState(() => matchMedia(q).matches)
+  useEffect(() => { const m = matchMedia(q), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }, [])
+  return on
+}

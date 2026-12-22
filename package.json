@@ -16,6 +16,7 @@
     "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/geologica": "^5.3.1",
     "@fontsource-variable/golos-text": "^5.3.1",
     "@fontsource-variable/source-serif-4": "^5.3.2",
     "katex": "^0.19.1",
