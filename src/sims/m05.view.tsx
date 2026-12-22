@@ -5,6 +5,7 @@ import { num, Plot, type PlotSpec } from '../ui/Plot.tsx'
 import { Inline } from '../ui/Rich.tsx'
 import { SimFrame } from '../ui/SimFrame.tsx'
 import { GRID } from './m05.compute.ts'
+import { normalTail } from './normal.ts'
 import { useSim } from './useSim.ts'
 
 export default function Sim() {
@@ -45,13 +46,6 @@ function Pairs() {
   )
 }
 
-/** Вероятность нормальной уйти дальше k сигм: интеграл Симпсона, точности хватает для графика. */
-function normalTail(k: number) {
-  const f = (x: number) => Math.exp((-x * x) / 2) * Math.sqrt(2 / Math.PI), n = 200, h = (9 - k) / n
-  let s = f(k) + f(9)
-  for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * f(k + i * h)
-  return (s * h) / 3
-}
 const TAIL = [normalTail, (k: number) => Math.exp(-1 - k) + (k < 1 ? 1 - Math.exp(k - 1) : 0), (k: number) => (k <= 1 ? 1 : 0)]
 
 function Tails() {

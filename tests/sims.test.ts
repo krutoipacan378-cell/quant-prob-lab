@@ -6,6 +6,8 @@ import { sims as m03 } from '../src/sims/m03.compute.ts'
 import { sims as m04 } from '../src/sims/m04.compute.ts'
 import { sims as m05 } from '../src/sims/m05.compute.ts'
 import { sims as m06 } from '../src/sims/m06.compute.ts'
+import { sims as m07 } from '../src/sims/m07.compute.ts'
+import { sims as m08 } from '../src/sims/m08.compute.ts'
 import { makeRng } from '../src/sims/rng.ts'
 
 const N = 400_000
@@ -73,4 +75,22 @@ it('м06: разорение и узоры', () => {
     const w = m06.wait({ code, max: 42 }, makeRng(13)); w.step(N)
     near((w.snapshot() as { mean: number }).mean, mean, 0.12)
   })
+})
+it('м07: доля орлов и сумма', () => {
+  const l = m07.lln({ p: 0.3, n: 100 }, makeRng(14)); l.step(40_000)
+  near((l.snapshot() as { rms: number }).rms, Math.sqrt(0.21 / 100), 0.001)
+  // одно слагаемое: хвосты известны точно
+  ;[1 - 1 / Math.sqrt(3), Math.exp(-2), (1 - Math.sqrt(0.73)) / 0.3].forEach((v, kind) => {
+    const c = m07.clt({ kind, n: 1 }, makeRng(15)); c.step(N)
+    near((c.snapshot() as { out: number }).out, v, 0.004)
+  })
+  const c = m07.clt({ kind: 1, n: 50 }, makeRng(16)); c.step(100_000)
+  near((c.snapshot() as { out: number }).out, 0.3173, 0.008)
+})
+it('м08: накрытие интервала и разброс наклона', () => {
+  const c = m08.ci({ n: 10, k: 2 }, makeRng(17)); c.step(N)
+  near((c.snapshot() as { cover: number }).cover, 0.9545, 0.002)
+  const r = m08.reg({ n: 11, s: 1 }, makeRng(18)); r.step(N)
+  // x от -1 до 1 с шагом 0.2, сумма квадратов 4.4
+  near((r.snapshot() as { sd: number }).sd, 1 / Math.sqrt(4.4), 0.003)
 })
