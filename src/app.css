@@ -30,4 +30,5 @@
 .sim__legend { margin-top: var(--sp-3); }
 .spot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
 
-.sim__note:has(.katex .mfrac) { line-height: 2.5; }
+/* Дробь в строке раздвигает только свою строку */
+p .katex .katex-base:has(.mfrac) { padding-block: 4px; }

@@ -55,20 +55,6 @@ async function main() {
   await click(page, 'Конспект записан, к симуляции')
   assert.match(page.url(), /#\/m\/0\/sim/); step('конспект')
 
-  for (const n of modules.keys()) {
-    await go(page, `#/m/${n}/sim`)
-    const tabs = await page.$$eval('.page > div .seg[aria-label="Симуляция"] button', (b) => b.map((x) => x.innerText))
-    for (const tab of tabs.length ? tabs : ['']) {
-      if (tab) await click(page, tab)
-      await click(page, 'Запустить')
-      await page.waitForFunction(() => /10.?000/.test([...document.querySelectorAll('.compare dd')][3].innerText), { timeout: 15000 })
-      const [t, e] = await page.$$eval('.compare dd', (d) => d.map((x) => +x.innerText))
-      assert(Math.abs(t - e) < 0.1 * t, `модуль ${n} ${tab}: теория ${t}, опыт ${e}`)
-      assert.equal(await page.$$eval('.katex-error', (k) => k.length), 0)
-      await page.screenshot({ path: `${shots}sim-m${n}-${tabs.indexOf(tab)}.png` })
-    }
-  }
-  step('симуляции сходятся с теорией')
 
   // практика каждого модуля: 1-я задача чисто, 2-я с ошибкой, 3-я с решением, дальше чисто
   for (const [n, m] of modules.entries()) {
@@ -152,10 +138,30 @@ async function main() {
 
 }
 
+async function sims() {
+  const page = await open(1280, 900)
+  for (const n of modules.keys()) {
+    await go(page, `#/m/${n}/sim`)
+    const tabs = await page.$$eval('.page > div .seg[aria-label="Симуляция"] button', (b) => b.map((x) => x.innerText))
+    for (const tab of tabs.length ? tabs : ['']) {
+      if (tab) await click(page, tab)
+      await click(page, 'Запустить')
+      await page.waitForFunction(() => /10.?000/.test([...document.querySelectorAll('.compare dd')][3].innerText), { timeout: 15000 })
+      const [t, e] = await page.$$eval('.compare dd', (d) => d.map((x) => +x.innerText))
+      assert(Math.abs(t - e) < 0.1 * t, `модуль ${n} ${tab}: теория ${t}, опыт ${e}`)
+      assert.equal(await page.$$eval('.katex-error', (k) => k.length), 0)
+      await page.screenshot({ path: `${shots}sim-m${n}-${tabs.indexOf(tab)}.png` })
+    }
+  }
+  step('симуляции сходятся с теорией')
+}
+
 async function phones() {
   // каждая задача и её решение, конспект и симуляция каждого модуля на телефоне: ничего не вылезает
-  await Promise.all(modules.map(async (m, n) => {
-    for (const w of [320, 375]) {
+  const queue = modules.flatMap((m, n) => [320, 375].map((w) => [m, n, w]))
+  await Promise.all(Array.from({ length: 5 }, async () => {
+    for (let job; (job = queue.shift());) {
+      const [m, n, w] = job
       const pg = await open(w, 812, true)
       for (const s of ['notes', 'sim', 'summary']) {
         await go(pg, `#/m/${n}/${s}`)
@@ -218,9 +224,9 @@ async function regressions() {
   step('находки ревью закрыты')
 }
 
-// три независимые части идут одновременно
+// независимые части идут одновременно
 try {
-  await Promise.all([main(), phones(), regressions()])
+  await Promise.all([main(), sims(), phones(), regressions()])
   assert.deepEqual(errors, []); step('консоль без ошибок')
 } finally { await browser.close(); await server?.close() }
 process.exit(0)

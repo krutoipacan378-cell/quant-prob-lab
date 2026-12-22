@@ -1,0 +1,90 @@
+title: Дисперсия и корреляция
+en: Variance and correlation
+sections:
+  - title: Дисперсия
+    en: variance, standard deviation
+    topic: variance
+    blocks:
+      - rule: 'Дисперсия это средний квадрат отклонения от среднего. Корень из неё, $\sigma$, измеряется в тех же единицах, что и сама величина.'
+      - name: Дисперсия
+        formula: '\begin{aligned} \operatorname{Var}(X) &= E\left[(X - E[X])^2\right] \\ &= E[X^2] - \left(E[X]\right)^2 \end{aligned}'
+        lead: 'Монета: $X = 0$ или $X = 1$.'
+        example: '\dfrac{0 + 1}{2} - \left(\dfrac{1}{2}\right)^2 = \dfrac{1}{4}'
+        check: 'F(1, 2) - F(1, 2)**2 == F(1, 4)'
+      - rule: 'Сдвиг разброса не меняет. Множитель выходит в квадрате.'
+      - name: Линейное преобразование
+        formula: '\operatorname{Var}(aX + b) = a^2 \operatorname{Var}(X)'
+        lead: 'Та же монета, но платят $10X + 3$:'
+        example: '10^2 \cdot \dfrac{1}{4} = 25'
+        check: 'F(3**2 + 13**2, 2) - F(3 + 13, 2)**2 == 25'
+
+  - title: Дисперсия суммы
+    en: variance of a sum
+    topic: sums
+    blocks:
+      - rule: 'Дисперсии независимых величин складываются. И для суммы, и для разности.'
+      - name: Независимые величины
+        formula: '\begin{aligned} & \operatorname{Var}(X \pm Y) = \\ & \operatorname{Var}(X) + \operatorname{Var}(Y) \end{aligned}'
+        lead: 'Разность двух монет 0 или 1:'
+        example: '\dfrac{1}{4} + \dfrac{1}{4} = \dfrac{1}{2}'
+        check: 'F(sum((a - b)**2 for a in (0, 1) for b in (0, 1)), 4) == F(1, 2)'
+      - rule: 'Биномиальная величина это сумма $n$ независимых индикаторов, у каждого дисперсия $p(1 - p)$.'
+      - name: Дисперсия биномиальной
+        formula: '\operatorname{Var}(X) = np(1 - p)'
+        lead: '100 честных монет:'
+        example: '100 \cdot \dfrac{1}{4} = 25, \quad \sigma = 5'
+        check: 'F(sum(comb(100, k) * k * k for k in range(101)), 2**100) - 50**2 == 25'
+      - rule: '$\sigma$ суммы растёт как $\sqrt{n}$, а среднее как $n$. Поэтому много мелких независимых ставок надёжнее одной большой.'
+
+  - title: Ковариация
+    en: covariance
+    topic: covariance
+    blocks:
+      - rule: 'Ковариация показывает, двигаются ли величины вместе. Плюс: вместе. Минус: в разные стороны.'
+      - name: Ковариация
+        formula: '\begin{aligned} & \operatorname{Cov}(X, Y) = \\ & E[XY] - E[X]\,E[Y] \end{aligned}'
+        lead: 'Один бросок монеты: $X$ это орёл, $Y$ это решка. Вместе они не бывают:'
+        example: '0 - \dfrac{1}{2} \cdot \dfrac{1}{2} = -\dfrac{1}{4}'
+        check: 'F(sum(x * (1 - x) for x in (0, 1)), 2) - F(1, 4) == -F(1, 4)'
+      - rule: '$\operatorname{Cov}(X, X) = \operatorname{Var}(X)$. Скобки раскрываются, как в обычной алгебре.'
+      - name: Дисперсия любой суммы
+        formula: '\begin{aligned} & \operatorname{Var}(X + Y) = \\ & \operatorname{Var}(X) + \operatorname{Var}(Y) \\ & + 2\operatorname{Cov}(X, Y) \end{aligned}'
+        lead: 'Орёл плюс решка всегда равно 1, разброса нет:'
+        example: '\dfrac{1}{4} + \dfrac{1}{4} - 2 \cdot \dfrac{1}{4} = 0'
+        check: 'F(1, 4) + F(1, 4) + 2 * F(-1, 4) == 0'
+
+  - title: Корреляция
+    en: correlation
+    topic: correlation
+    blocks:
+      - rule: 'Ковариация зависит от единиц измерения. Подели на обе $\sigma$, и останется число от $-1$ до 1.'
+      - name: Корреляция
+        formula: '\rho = \dfrac{\operatorname{Cov}(X, Y)}{\sigma_X\,\sigma_Y}, \quad -1 \le \rho \le 1'
+        lead: 'Ковариация 6, $\sigma_X = 3$, $\sigma_Y = 4$:'
+        example: '\rho = \dfrac{6}{3 \cdot 4} = \dfrac{1}{2}'
+        check: 'F(6, 3 * 4) == F(1, 2)'
+      - rule: 'Независимые величины не коррелируют. Обратное неверно: $\rho$ видит только линейную связь.'
+      - rule: 'Корреляция это косинус угла между величинами. Не всякие три корреляции совместимы: углы должны сложиться в пространстве.'
+      - name: Линейная связь
+        formula: 'Y = \rho X + \sqrt{1 - \rho^2}\,Z'
+        lead: '$X$ и $Z$ независимы, у обеих дисперсия 1. При $\rho = \dfrac{3}{5}$ дисперсия $Y$ тоже 1:'
+        example: '\left(\dfrac{3}{5}\right)^2 + \left(\dfrac{4}{5}\right)^2 = 1'
+        check: 'F(3, 5)**2 + F(4, 5)**2 == 1'
+
+  - title: Неравенства
+    en: Markov, Chebyshev
+    topic: inequalities
+    blocks:
+      - rule: 'Известно только среднее неотрицательной величины? Большие значения не могут встречаться часто.'
+      - name: Неравенство Маркова (Markov)
+        formula: 'P(X \ge a) \le \dfrac{E[X]}{a}, \quad X \ge 0'
+        lead: 'Средняя зарплата 100. Доля тех, кто получает 400 и больше:'
+        example: 'P(X \ge 400) \le \dfrac{100}{400} = \dfrac{1}{4}'
+        check: 'F(100, 400) == F(1, 4)'
+      - rule: 'Известна ещё и $\sigma$? Примени Маркова к квадрату отклонения.'
+      - name: Неравенство Чебышёва (Chebyshev)
+        formula: 'P\left(|X - \mu| \ge k\sigma\right) \le \dfrac{1}{k^2}'
+        lead: 'Дальше двух $\sigma$ от среднего:'
+        example: 'P \le \dfrac{1}{2^2} = \dfrac{1}{4}'
+        check: 'F(1, 2**2) == F(1, 4)'
+      - rule: 'Это гарантия для любого распределения, поэтому она грубая. У нормального за $2\sigma$ лежит только 5%.'

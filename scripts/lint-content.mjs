@@ -16,7 +16,7 @@ function tex(id, t) {
 }
 function prose(id, s) {
   if ((s.replace(/\\\$/g, '').match(/\$/g) ?? []).length % 2) err(id, 'непарный знак $')
-  if (/\{\{|\}\}/.test(s.replace(/\$[^$]*\$/g, ''))) err(id, `осталась подстановка: ${s}`)
+  if (/\{\{|\}\}/.test(s.replace(/\$\$[^$]*\$\$|\$[^$]*\$/g, ''))) err(id, `осталась подстановка: ${s}`)
   if (/\\(?!\$)/.test(s.replace(/\$\$[\s\S]+?\$\$|(?<!\\)\$[^$]+?(?<!\\)\$/g, ''))) err(id, `формула без знаков $: ${s}`)
   if (/—.*—/.test(s.split('\n').find((l) => (l.match(/—/g) ?? []).length > 2) ?? '')) err(id, 'слишком много тире')
   maths(s).forEach((t) => tex(id, t))

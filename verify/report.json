@@ -177,6 +177,105 @@
   ],
   "m03-notes-5.4": [
    "aee95382c9b25da1"
+  ],
+  "m04-notes-1.3": [
+   "393bebbe4f517fbf"
+  ],
+  "m04-notes-1.5": [
+   "37e42dbdda25b393"
+  ],
+  "m04-notes-2.2": [
+   "82d9cc9f46bcd40c"
+  ],
+  "m04-notes-3.2": [
+   "d9b3fe6402245c45"
+  ],
+  "m04-notes-3.3": [
+   "2ed669b317194861"
+  ],
+  "m04-notes-4.2": [
+   "c9f8d9fa4765f23f"
+  ],
+  "m04-notes-5.2": [
+   "1d62db26e14fc489"
+  ],
+  "m04-notes-5.4": [
+   "fc01cd4177c61f5d"
+  ],
+  "m04-notes-5.6": [
+   "f2fcb9144264fb26"
+  ],
+  "m04-notes-6.2": [
+   "48365145db0832c4"
+  ],
+  "m04-notes-6.5": [
+   "621db589684dcc8e"
+  ],
+  "m04-notes-7.2": [
+   "d05b205591a9a29b"
+  ],
+  "m04-notes-7.4": [
+   "3bca2a433935cc27"
+  ],
+  "m05-notes-1.2": [
+   "b0d4b54c4f985493"
+  ],
+  "m05-notes-1.4": [
+   "5ac0849af03c7932"
+  ],
+  "m05-notes-2.2": [
+   "c11c3931ee8ec100"
+  ],
+  "m05-notes-2.4": [
+   "d7e81b9ef7a7528d"
+  ],
+  "m05-notes-3.2": [
+   "cd9e0a441548726f"
+  ],
+  "m05-notes-3.4": [
+   "f7549825615ab1b6"
+  ],
+  "m05-notes-4.2": [
+   "c1235fed29b90f2d"
+  ],
+  "m05-notes-4.5": [
+   "3c079f9d0723bb3e"
+  ],
+  "m05-notes-5.2": [
+   "f3be6fafc9287a62"
+  ],
+  "m05-notes-5.4": [
+   "691ccbba34a420b5"
+  ],
+  "m06-notes-1.2": [
+   "8607d7879020a11f"
+  ],
+  "m06-notes-1.4": [
+   "226d89ff52083032"
+  ],
+  "m06-notes-2.2": [
+   "d007a8e0b808e194"
+  ],
+  "m06-notes-3.2": [
+   "41749b66c505b7a9"
+  ],
+  "m06-notes-3.3": [
+   "71485c121c565c11"
+  ],
+  "m06-notes-4.2": [
+   "cdf647aa14c95397"
+  ],
+  "m06-notes-4.4": [
+   "fdf19d5983bd3242"
+  ],
+  "m06-notes-4.6": [
+   "8788d8c8c538d4eb"
+  ],
+  "m06-notes-5.3": [
+   "10beebc7bab0ba68"
+  ],
+  "m06-notes-5.5": [
+   "59b6d2797a0ac434"
   ]
  },
  "problems": {
@@ -438,6 +537,201 @@
    ],
    "ok": true,
    "print": "bb5acab1b6300dee"
+  },
+  "m04-boss": {
+   "methods": [
+    "Монте-Карло"
+   ],
+   "ok": true,
+   "print": "aed08e3a2f1efe47"
+  },
+  "m04-p01": {
+   "methods": [
+    "перебор"
+   ],
+   "ok": true,
+   "print": "a589f4bd7fa524b1"
+  },
+  "m04-p02": {
+   "methods": [
+    "дроби"
+   ],
+   "ok": true,
+   "print": "a81294af0ad5299d"
+  },
+  "m04-p03": {
+   "methods": [
+    "Монте-Карло",
+    "численно"
+   ],
+   "ok": true,
+   "print": "606e7946ee198b22"
+  },
+  "m04-p04": {
+   "methods": [
+    "Монте-Карло"
+   ],
+   "ok": true,
+   "print": "ec90a02dbe7f4a09"
+  },
+  "m04-p05": {
+   "methods": [
+    "Монте-Карло"
+   ],
+   "ok": true,
+   "print": "46a24817cbd15e37"
+  },
+  "m04-p06": {
+   "methods": [
+    "Монте-Карло",
+    "численно"
+   ],
+   "ok": true,
+   "print": "6f7519b743522afe"
+  },
+  "m04-p07": {
+   "methods": [
+    "Монте-Карло"
+   ],
+   "ok": true,
+   "print": "1466d748a7eda28c"
+  },
+  "m04-p08": {
+   "methods": [
+    "Монте-Карло"
+   ],
+   "ok": true,
+   "print": "e9c5c06298e9d070"
+  },
+  "m05-boss": {
+   "methods": [
+    "численно"
+   ],
+   "ok": true,
+   "print": "d646554e96d07a13"
+  },
+  "m05-p01": {
+   "methods": [
+    "перебор"
+   ],
+   "ok": true,
+   "print": "c0c14428d75c8f91"
+  },
+  "m05-p02": {
+   "methods": [
+    "Монте-Карло"
+   ],
+   "ok": true,
+   "print": "8727a8fc994f7b6e"
+  },
+  "m05-p03": {
+   "methods": [
+    "Монте-Карло",
+    "численно"
+   ],
+   "ok": true,
+   "print": "1212e4d922f4229d"
+  },
+  "m05-p04": {
+   "methods": [
+    "численно"
+   ],
+   "ok": true,
+   "print": "00d0be448b088e1f"
+  },
+  "m05-p05": {
+   "methods": [
+    "дроби"
+   ],
+   "ok": true,
+   "print": "4406a915cbef98a1"
+  },
+  "m05-p06": {
+   "methods": [
+    "дроби"
+   ],
+   "ok": true,
+   "print": "7a31783e3cf4a466"
+  },
+  "m05-p07": {
+   "methods": [
+    "дроби"
+   ],
+   "ok": true,
+   "print": "99d61212c2ec8a3d"
+  },
+  "m05-p08": {
+   "methods": [
+    "перебор"
+   ],
+   "ok": true,
+   "print": "28daaed5d0cece38"
+  },
+  "m06-boss": {
+   "methods": [
+    "дроби"
+   ],
+   "ok": true,
+   "print": "871c16e7e519b0c9"
+  },
+  "m06-p01": {
+   "methods": [
+    "перебор"
+   ],
+   "ok": true,
+   "print": "041b0951cbe14c9d"
+  },
+  "m06-p02": {
+   "methods": [
+    "численно"
+   ],
+   "ok": true,
+   "print": "c925907dca3a247b"
+  },
+  "m06-p03": {
+   "methods": [
+    "дроби"
+   ],
+   "ok": true,
+   "print": "320f92ddad1386e2"
+  },
+  "m06-p04": {
+   "methods": [
+    "дроби"
+   ],
+   "ok": true,
+   "print": "7e6e7c1086daeed7"
+  },
+  "m06-p05": {
+   "methods": [
+    "Монте-Карло",
+    "дроби"
+   ],
+   "ok": true,
+   "print": "9932ecf63d7235aa"
+  },
+  "m06-p06": {
+   "methods": [
+    "Монте-Карло",
+    "дроби"
+   ],
+   "ok": true,
+   "print": "6793710cc1666909"
+  },
+  "m06-p07": {
+   "methods": [
+    "дроби"
+   ],
+   "ok": true,
+   "print": "9f3ef68c655556da"
+  },
+  "m06-p08": {
+   "methods": [
+    "Монте-Карло",
+    "дроби"
+   ],
+   "ok": true,
+   "print": "a9edf820a18039eb"
   }
  }
 }

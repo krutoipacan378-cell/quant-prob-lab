@@ -1,0 +1,118 @@
+title: Распределения
+en: Distributions
+sections:
+  - title: Биномиальное и геометрическое
+    en: binomial, geometric
+    topic: binomial
+    blocks:
+      - rule: 'Испытание Бернулли: успех с вероятностью $p$, неудача с вероятностью $1 - p$. Испытания независимы.'
+      - rule: 'Сколько успехов за $n$ испытаний? Выбери места для успехов и перемножь вероятности.'
+      - name: Биномиальное (binomial)
+        formula: '\begin{aligned} & P(X = k) = C_n^k\, p^k (1 - p)^{n-k} \\ & E[X] = np \end{aligned}'
+        lead: 'Три броска кубика, ровно две шестёрки:'
+        example: 'C_3^2 \cdot \left(\dfrac{1}{6}\right)^2 \cdot \dfrac{5}{6} = \dfrac{15}{216} = \dfrac{5}{72}'
+        check: 'F(sum(1 for s in product(range(6), repeat=3) if s.count(5) == 2), 216) == F(5, 72)'
+      - rule: 'Сколько испытаний до первого успеха, считая и его? Сначала $k - 1$ неудач, потом успех.'
+      - name: Геометрическое (geometric)
+        formula: '\begin{aligned} & P(T = k) = (1 - p)^{k-1}\, p \\ & P(T > k) = (1 - p)^k \end{aligned}'
+        lead: 'Первый орёл выпал ровно на третьем броске:'
+        example: '\left(\dfrac{1}{2}\right)^2 \cdot \dfrac{1}{2} = \dfrac{1}{8}'
+        check: 'F(sum(1 for s in product("ОР", repeat=3) if s == ("Р", "Р", "О")), 8) == F(1, 8)'
+
+  - title: Пуассон
+    en: Poisson
+    topic: poisson
+    blocks:
+      - rule: 'Много независимых попыток, каждая удаётся редко, в среднем $\lambda$ успехов. Число успехов почти пуассоновское.'
+      - name: Распределение Пуассона
+        formula: '\begin{aligned} & P(X = k) = \dfrac{\lambda^k e^{-\lambda}}{k!} \\ & E[X] = \lambda \end{aligned}'
+        lead: 'В среднем 2 звонка в час. Ни одного за час:'
+        example: 'P(X = 0) = e^{-2} \approx 0.1353'
+        check: 'close((1 - 2 / 10**7)**(10**7), 0.1353, 5e-5) and close(exp(-2), 0.1353, 5e-5)'
+      - rule: 'Интервал длиннее в $t$ раз: $\lambda$ тоже больше в $t$ раз. Два независимых потока складываются: $\lambda = \lambda_1 + \lambda_2$.'
+
+  - title: Непрерывные величины
+    en: density, uniform distribution
+    topic: uniform
+    blocks:
+      - rule: 'Функция распределения (CDF) это $F(x) = P(X \le x)$. Плотность (density) это её производная: $f = F^{\prime}$.'
+      - name: Матожидание через плотность
+        formula: 'E[X] = \int_{-\infty}^{\infty} x\,f(x)\,dx'
+        lead: '$f(x) = 2x$ на отрезке $[0;\,1]$:'
+        example: '\int_{0}^{1} 2x^2\,dx = \dfrac{2}{3}'
+        check: 'close(integ(lambda x: x * 2 * x, 0, 1), 2 / 3, 1e-9)'
+      - name: Равномерное (uniform) на отрезке от a до b
+        formula: 'f(x) = \dfrac{1}{b - a}, \quad E[X] = \dfrac{a + b}{2}'
+        lead: 'Поезд приходит в случайный момент от 0 до 10 мин. Ждать меньше 3 мин:'
+        example: 'P(X < 3) = \dfrac{3}{10}'
+        check: 'close(integ(lambda x: 1 / 10, 0, 3), 0.3, 1e-9)'
+
+  - title: Геометрическая вероятность
+    en: geometric probability
+    topic: geometry
+    blocks:
+      - rule: 'Две случайные точки на отрезке это одна случайная точка в квадрате. Нарисуй подходящую область и подели площади.'
+      - name: Отношение площадей
+        formula: 'P = \dfrac{S_{\text{подходит}}}{S_{\text{всего}}}'
+        lead: '$X$ и $Y$ случайны от 0 до 1. Условие $X + Y < \dfrac{1}{2}$ вырезает треугольник:'
+        example: 'P = \dfrac{1}{2} \cdot \dfrac{1}{2} \cdot \dfrac{1}{2} = \dfrac{1}{8}'
+        check: 'close(integ(lambda x: max(0, 0.5 - x), 0, 0.5), 1 / 8, 1e-9)'
+      - rule: 'Часто проще вычесть плохую область: обычно это один или два треугольника в углах.'
+
+  - title: Экспоненциальное
+    en: exponential
+    topic: exponential
+    blocks:
+      - rule: 'Время до первого события в потоке со средней частотой $\lambda$ в единицу времени.'
+      - name: Экспоненциальное распределение
+        formula: '\begin{aligned} & f(x) = \lambda e^{-\lambda x}, \quad x \ge 0 \\ & P(X > x) = e^{-\lambda x}, \quad E[X] = \dfrac{1}{\lambda} \end{aligned}'
+        lead: 'Автобус в среднем раз в 10 мин, $\lambda = \dfrac{1}{10}$. Ждать больше 10 мин:'
+        example: 'P(X > 10) = e^{-1} \approx 0.3679'
+        check: 'close(integ(lambda x: exp(-x / 10) / 10, 10, 500), 0.3679, 5e-5)'
+      - rule: 'Памяти нет (memoryless): сколько бы ты ни ждал, оставшееся время распределено так же, как в начале.'
+      - name: Отсутствие памяти
+        formula: '\begin{aligned} & P(X > s + t \mid X > s) = \\ & P(X > t) \end{aligned}'
+        lead: 'Уже ждёшь 5 мин. Прождать ещё больше 10:'
+        example: '\dfrac{e^{-1.5}}{e^{-0.5}} = e^{-1}'
+        check: 'close(exp(-1.5) / exp(-0.5), exp(-1), 1e-12)'
+      - rule: 'Что случится раньше? Частоты складываются: минимум двух независимых тоже экспоненциальный.'
+      - name: Минимум двух
+        formula: '\begin{aligned} & \min(X, Y) \sim \operatorname{Exp}(\lambda + \mu) \\ & P(X < Y) = \dfrac{\lambda}{\lambda + \mu} \end{aligned}'
+        lead: 'Частоты 2 и 3 в час. Первое событие в среднем через:'
+        example: '\dfrac{1}{2 + 3} = \dfrac{1}{5}'
+        check: 'close(integ(lambda x: exp(-2 * x) * exp(-3 * x), 0, 20), 1 / 5, 1e-9)'
+
+  - title: Нормальное
+    en: normal (Gaussian)
+    topic: normal
+    blocks:
+      - rule: 'Колокол с центром $\mu$ и типичным отклонением $\sigma$. Стандартное: $\mu = 0$, $\sigma = 1$, его CDF обозначают $\Phi$.'
+      - name: Стандартизация (z-score)
+        formula: 'P(X \le x) = \Phi\left(\dfrac{x - \mu}{\sigma}\right)'
+        lead: 'Рост: $\mu = 175$, $\sigma = 7$. Выше 182 это на одну $\sigma$ выше среднего:'
+        example: '1 - \Phi(1) \approx 1 - 0.8413 = 0.1587'
+        check: 'close(0.5 * (1 + erf(1 / sqrt(2))), 0.8413, 5e-5)'
+      - rule: 'Запомни: в пределах $1\sigma$ лежит 68% значений, в пределах $2\sigma$ 95%, в пределах $3\sigma$ 99.7%.'
+      - rule: 'Сумма и разность независимых нормальных тоже нормальны. Средние складываются или вычитаются, а $\sigma^2$ всегда складываются.'
+      - name: Сумма и разность
+        formula: '\sigma_{X \pm Y} = \sqrt{\sigma_X^2 + \sigma_Y^2}'
+        lead: '$\sigma_X = 3$, $\sigma_Y = 4$:'
+        example: '\sqrt{9 + 16} = 5'
+        check: 'sqrt(9 + 16) == 5'
+
+  - title: Порядковые статистики
+    en: order statistics
+    topic: order
+    blocks:
+      - rule: 'Максимум не больше $x$, когда все не больше $x$. Минимум больше $x$, когда все больше $x$.'
+      - name: Максимум n равномерных на отрезке от 0 до 1
+        formula: '\begin{aligned} & P(\max \le x) = x^n \\ & E[\max] = \dfrac{n}{n + 1} \end{aligned}'
+        lead: 'Три числа, максимум не больше половины:'
+        example: '\begin{aligned} & \left(\dfrac{1}{2}\right)^3 = \dfrac{1}{8} \\ & E[\max] = \dfrac{3}{4} \end{aligned}'
+        check: 'close(integ(lambda x: x * 3 * x**2, 0, 1), 3 / 4, 1e-9) and F(1, 2)**3 == F(1, 8)'
+      - rule: 'Точки $X_1, \dots, X_n$ делят отрезок на $n + 1$ кусков. По симметрии все куски в среднем равны.'
+      - name: k-я по возрастанию
+        formula: 'E\left[X_{(k)}\right] = \dfrac{k}{n + 1}'
+        lead: 'Средняя из трёх точек:'
+        example: 'E\left[X_{(2)}\right] = \dfrac{2}{4} = \dfrac{1}{2}'
+        check: 'close(integ(lambda x: x * 6 * x * (1 - x), 0, 1), 1 / 2, 1e-9)'
