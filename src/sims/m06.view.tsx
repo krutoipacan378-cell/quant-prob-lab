@@ -28,15 +28,13 @@ function Ruin() {
     const paths = sim.data?.paths ?? []
     const want = Math.max(10, ...paths.map((q) => q.length - 1)), len = [10, 20, 40, 60, 100, 200, 400].find((v) => v >= want) ?? 400
     return {
-      x: [0, len], y: [0, n], xTicks: [0, len / 2, len], yTicks: [...new Set([0, a, n])],
-      draw: ({ line, dot, g, X, Y, color }) => {
+      x: [0, len], y: [0, n], xTicks: [0, len / 2, len], yTicks: a >= n / 12 && n - a >= n / 12 ? [0, a, n] : [0, n],
+      draw: ({ line, dot, g, color }) => {
         g.globalAlpha = 0.75
         paths.forEach((q) => line(q.map((y, x) => [x, y]), color('exp'), 1.5))
         g.globalAlpha = 1
         line([[0, n], [len, n]], color('theory'), 2.5); line([[0, 0], [len, 0]], color('axis'), 2.5)
         paths.forEach((q) => { const y = q[q.length - 1]; if (y === 0 || y === n) dot(q.length - 1, y, color(y ? 'theory' : 'axis'), 4) })
-        g.textAlign = 'right'; g.fillStyle = color('axis')
-        g.fillText('цель', X(len), Y(n) + 16); g.fillText('разорение', X(len), Y(0) - 8)
       },
     }
   }, [a, n, sim.data])
@@ -45,7 +43,14 @@ function Ruin() {
       lead="Каждая партия даёт или забирает доллар. Дойдёшь ли ты до цели раньше, чем проиграешь всё?"
       axis="Деньги, по горизонтали номер партии" xAxis=""
       note={`На рисунке первые 12 игр. Партий в игре в среднем $${approx(time)}$${sim.data ? `, в опыте $${approx(sim.data.time)}$` : ''}. Поставь шанс $0.48$ и цель $30$: маленький перевес казино заметно режет шансы.`}
-      plot={<Plot spec={spec} label={`Старт ${a}, цель ${n}, шанс выиграть партию ${num(p)}. Дойти до цели: по теории ${approx(win)}${sim.data ? `, в опыте ${approx(sim.data.share)}` : ''}`} />}>
+      plot={<>
+        <div className="legend sim__legend" role="group" aria-label="Обозначения">
+          <span><i className="spot" style={{ background: 'var(--chart-exp)' }} />ход игры</span>
+          <span><i className="spot" style={{ background: 'var(--chart-theory)' }} />цель</span>
+          <span><i className="spot" style={{ background: 'var(--chart-axis)' }} />разорение</span>
+        </div>
+        <Plot spec={spec} label={`Старт ${a}, цель ${n}, шанс выиграть партию ${num(p)}. Дойти до цели: по теории ${approx(win)}${sim.data ? `, в опыте ${approx(sim.data.share)}` : ''}`} />
+      </>}>
       <Slider label="Денег в начале" value={a} min={1} max={n - 1} step={1} onChange={setA} />
       <Slider label="Цель" value={n} min={2} max={30} step={1} onChange={setN} />
       <Slider label="Шанс выиграть партию" value={p} min={0.4} max={0.6} step={0.01} onChange={(v) => setP(+v.toFixed(2))} show={num} />
@@ -96,7 +101,7 @@ function Wait() {
       note={`Начало узора ${word} совпадает с концом на длинах: ${same.join(', ')}. Поэтому в среднем $${same.map((k) => `2^${k}`).join(' + ')} = ${mean}$.`}
       plot={<Plot spec={spec} label={`Узор ${word}: в среднем ${mean} бросков по теории${sim.data ? `, ${approx(sim.data.mean)} в опыте` : ''}`} />}>
       <div>
-        <p className="muted" style={{ fontSize: 'var(--fs-sm)', marginBottom: 'var(--sp-2)' }}>Узор: О орёл, Р решка</p>
+        <p className="muted" style={{ fontSize: 'var(--fs-sm)', marginBottom: 'var(--sp-2)' }}>О — орёл, Р — решка</p>
         <Seg wide label="Узор" value={code} onChange={setCode} options={WORDS.map((w) => ({ v: w.code, t: w.t }))} />
       </div>
     </SimFrame>

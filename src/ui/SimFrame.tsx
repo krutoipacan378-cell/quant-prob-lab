@@ -4,6 +4,8 @@ import { Seg } from './kit.tsx'
 import { Inline } from './Rich.tsx'
 
 const fmt = (x: number) => x.toFixed(Math.abs(x) >= 100 ? 1 : Math.abs(x) >= 10 ? 2 : 4)
+// крошечный шанс не «ноль», почти верный не «единица»
+const value = (x: number) => (x > 0 && x < 5e-5 ? '< 0.0001' : x > 0.99995 && x < 1 ? '> 0.9999' : fmt(x))
 const RUNS = [100, 1000, 10000, 100000]
 const big = (n: number) => n.toLocaleString('ru-RU')
 
@@ -19,8 +21,8 @@ export function SimFrame({ lead, what, theory, exp, sim, children, plot, axis, x
       <section className="sim__stage" aria-label="Результат">
         <p className="sim__what">{what}</p>
         <dl className="compare">
-          <div><dt><i className="compare__key" />Теория</dt><dd>{fmt(theory)}</dd></div>
-          <div><dt><i className="compare__key compare__key--exp" />Эксперимент</dt><dd>{exp === null ? '—' : fmt(exp)}</dd></div>
+          <div><dt><i className="compare__key" />Теория</dt><dd>{value(theory)}</dd></div>
+          <div><dt><i className="compare__key compare__key--exp" />Эксперимент</dt><dd>{exp === null ? '—' : value(exp)}</dd></div>
           <div><dt>Расхождение</dt><dd>{exp === null ? '—' : fmt(Math.abs(exp - theory))}</dd></div>
           <div><dt>Прогонов</dt><dd>{big(sim.runs)}</dd></div>
         </dl>

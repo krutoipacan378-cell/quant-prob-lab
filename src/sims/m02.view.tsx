@@ -53,12 +53,12 @@ function Doors() {
       axis="Доля побед, по горизонтали число игр" xAxis=""
       note={`Твоя дверь верна с вероятностью $\\dfrac{1}{${n}}$, и ведущий этого не меняет. Остальное, $\\dfrac{${n - 1}}{${n}}$, ${n - 1 - k === 1 ? 'целиком достаётся единственной другой закрытой двери' : `делят поровну другие закрытые двери, их ${n - 1 - k}`}.`}
       plot={<>
-        <Plot spec={spec} label={`Сменить дверь: по теории ${approx(move)}${sim.data ? `, в опыте ${approx(sim.data.move)}` : ''}. Остаться: по теории ${approx(stay)}${sim.data ? `, в опыте ${approx(sim.data.stay)}` : ''}`} />
         <div className="legend sim__legend" role="group" aria-label="Обозначения">
           <span><i className="spot" style={{ background: 'var(--chart-exp)' }} />сменить, опыт</span>
           <span><i className="spot" style={{ background: 'var(--chart-3)' }} />остаться, опыт</span>
           <span>пунктир: теория</span>
         </div>
+        <Plot spec={spec} label={`Сменить дверь: по теории ${approx(move)}${sim.data ? `, в опыте ${approx(sim.data.move)}` : ''}. Остаться: по теории ${approx(stay)}${sim.data ? `, в опыте ${approx(sim.data.stay)}` : ''}`} />
       </>}>
       <Slider label="Всего дверей" value={n} min={3} max={10} step={1} onChange={setN} />
       {n > 3 && <Slider label="Ведущий открывает" value={k} min={1} max={n - 2} step={1} onChange={setK} />}
@@ -96,13 +96,13 @@ function Test() {
       axis={sim.data ? `Первые ${sim.data.people.length} человек из опыта` : 'Как 1000 человек делятся в среднем'} xAxis=""
       note={`Плюс получат в среднем $${approx(sick / 10)}$ больных и $${approx(well / 10)}$ здоровых из 1000. Если болезнь редкая, здоровых с ошибочным плюсом больше, чем больных.`}
       plot={<>
-        <Plot spec={spec} label={`Из 1000 человек плюс получат ${approx(sick / 10)} больных и ${approx(well / 10)} здоровых`} />
         <div className="legend sim__legend" role="group" aria-label="Обозначения">
           <span><i className="spot" style={{ background: 'var(--chart-4)' }} />болен, плюс</span>
           <span><i className="spot" style={{ background: 'var(--chart-3)' }} />здоров, плюс</span>
           <span><i className="spot" style={{ boxShadow: 'inset 0 0 0 2px var(--chart-4)' }} />болен, минус</span>
           <span><i className="spot" style={{ background: 'var(--chart-axis)', opacity: 0.6 }} />здоров, минус</span>
         </div>
+        <Plot spec={spec} label={`Из 1000 человек плюс получат ${approx(sick / 10)} больных и ${approx(well / 10)} здоровых`} />
       </>}>
       <Slider label="Больных среди всех, %" value={p} min={1} max={50} step={1} onChange={setP} />
       <Slider label="Плюс у больных, %" value={s} min={50} max={100} step={1} onChange={setS} />

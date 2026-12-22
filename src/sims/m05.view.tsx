@@ -23,7 +23,7 @@ function Pairs() {
   const [rho, setRho] = useState(0.7)
   const sim = useSim<{ r: number | null; pts: [number, number][] }>('m05/pairs', { rho })
   const spec = useMemo<PlotSpec>(() => ({
-    x: [-3.5, 3.5], y: [-3.5, 3.5], xTicks: [-3, -2, -1, 0, 1, 2, 3], yTicks: [-3, 0, 3],
+    square: true, x: [-3.5, 3.5], y: [-3.5, 3.5], xTicks: [-3, -2, -1, 0, 1, 2, 3], yTicks: [-3, 0, 3],
     draw: ({ g, X, Y, x0, x1, y0, y1, line, color }) => {
       g.save(); g.beginPath(); g.rect(x0, y1, x1 - x0, y0 - y1); g.clip()
       g.fillStyle = color('exp'); g.globalAlpha = 0.55
@@ -36,7 +36,7 @@ function Pairs() {
   }), [rho, sim.data])
   return (
     <SimFrame sim={sim} theory={rho} exp={sim.data?.r ?? null} what="Корреляция"
-      lead="Задаём корреляцию $\rho$ и смотрим, как выглядит облако точек. Угадай число по картинке."
+      lead="Задаём корреляцию $\rho$ и смотрим, как выглядит облако точек. Двигай ползунок и запоминай картинки."
       axis="Y, в сигмах" xAxis="X, в сигмах"
       note={`Прямая показывает средний $Y$ при данном $X$. Доля разброса $Y$, которую объясняет $X$, равна $\\rho^2 = ${approx(rho * rho)}$. На рисунке первые 1500 точек.`}
       plot={<Plot spec={spec} label={`Облако точек с корреляцией ${num(rho)}${sim.data?.r != null ? `, в опыте ${approx(sim.data.r)}` : ''}`} />}>
@@ -78,12 +78,12 @@ function Tails() {
       axis="Доля случаев, по горизонтали расстояние от среднего в сигмах" xAxis=""
       note={`Граница Чебышёва здесь $${approx(bound)}$. Монета со значениями $\\pm 1$ при $k = 1$ достигает её точно, поэтому улучшить неравенство для всех распределений сразу нельзя.`}
       plot={<>
-        <Plot spec={spec} label={`Дальше ${num(k)} сигм: по теории ${approx(theory)}, граница Чебышёва ${approx(bound)}${sim.data ? `, в опыте ${approx(sim.data.own)}` : ''}`} />
         <div className="legend sim__legend" role="group" aria-label="Обозначения">
           <span><i className="spot" style={{ background: 'var(--chart-4)' }} />граница Чебышёва</span>
-          <span><i className="spot" style={{ background: 'var(--chart-theory)' }} />на деле, теория</span>
+          <span><i className="spot" style={{ background: 'var(--chart-theory)' }} />точная вероятность</span>
           <span><i className="spot" style={{ background: 'var(--chart-exp)' }} />опыт</span>
         </div>
+        <Plot spec={spec} label={`Дальше ${num(k)} сигм: по теории ${approx(theory)}, граница Чебышёва ${approx(bound)}${sim.data ? `, в опыте ${approx(sim.data.own)}` : ''}`} />
       </>}>
       <div>
         <p className="muted" style={{ fontSize: 'var(--fs-sm)', marginBottom: 'var(--sp-2)' }}>Распределение</p>

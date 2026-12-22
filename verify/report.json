@@ -275,7 +275,7 @@
    "10beebc7bab0ba68"
   ],
   "m06-notes-5.5": [
-   "59b6d2797a0ac434"
+   "bea1f5370ecf92ca"
   ]
  },
  "problems": {
@@ -601,7 +601,7 @@
     "Монте-Карло"
    ],
    "ok": true,
-   "print": "e9c5c06298e9d070"
+   "print": "beb9299bdef69079"
   },
   "m05-boss": {
    "methods": [
@@ -637,7 +637,7 @@
     "численно"
    ],
    "ok": true,
-   "print": "00d0be448b088e1f"
+   "print": "285fb3e3fdcd877a"
   },
   "m05-p05": {
    "methods": [
@@ -658,7 +658,7 @@
     "дроби"
    ],
    "ok": true,
-   "print": "99d61212c2ec8a3d"
+   "print": "4f6d52b1fb742ef8"
   },
   "m05-p08": {
    "methods": [
@@ -672,7 +672,7 @@
     "дроби"
    ],
    "ok": true,
-   "print": "871c16e7e519b0c9"
+   "print": "418e20bbf3aa3c5b"
   },
   "m06-p01": {
    "methods": [
@@ -708,7 +708,7 @@
     "дроби"
    ],
    "ok": true,
-   "print": "9932ecf63d7235aa"
+   "print": "af3dcf6f8de947a5"
   },
   "m06-p06": {
    "methods": [
@@ -731,7 +731,7 @@
     "дроби"
    ],
    "ok": true,
-   "print": "a9edf820a18039eb"
+   "print": "e1b31c32b6e0e9ca"
   }
  }
 }

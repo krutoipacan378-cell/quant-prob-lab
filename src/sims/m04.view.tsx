@@ -34,7 +34,7 @@ function Binom() {
     const pois = chain(Math.exp(-mean), n, (k) => mean / k)
     const lo = Math.max(0, Math.floor(mean - 4.5 * sd)), hi = Math.min(n, Math.ceil(Math.max(mean + 4.5 * sd, 4)))
     const ks = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i)
-    const top = Math.ceil(Math.max(...exact, ...pois) * 22) / 20, step = Math.max(1, Math.ceil((hi - lo) / 6))
+    const top = Math.ceil(Math.max(...exact, ...pois, 1 / (sd * Math.sqrt(2 * Math.PI))) * 22) / 20, step = Math.max(1, Math.ceil((hi - lo) / 6))
     return {
       x: [lo - 0.7, hi + 0.7], y: [0, top], yTicks: [0, top / 2, top], xTicks: ks.filter((k) => (k - lo) % step === 0),
       draw: ({ bar, dot, line, color }) => {
@@ -43,7 +43,7 @@ function Binom() {
           const x = lo - 0.7 + ((hi - lo + 1.4) * i) / 120
           return [x, Math.exp(-((x - mean) ** 2) / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI))]
         })
-        line(bell.map(([x, y]) => [x, Math.min(y, top)]), color('3'), 2)
+        line(bell, color('3'), 2)
         line(ks.map((k) => [k, pois[k]]), color('4'), 2)
         ks.forEach((k) => dot(k, exact[k], color('theory'), 4))
       },
@@ -59,12 +59,12 @@ function Binom() {
       axis="Доля серий, по горизонтали число успехов" xAxis=""
       note="Пуассон хорош, когда $p$ мало. Нормальное хорошо, когда и $np$, и $n(1 - p)$ не меньше 10. Сдвинь ползунки и найди место, где не подходит ни одно."
       plot={<>
-        <Plot spec={spec} label={`${n} попыток, шанс ${num(p)}. Среднее число успехов: по теории ${approx(mean)}${sim.data ? `, в опыте ${approx(sim.data.mean)}` : ''}`} />
         <div className="legend sim__legend" role="group" aria-label="Обозначения">
           <span><i className="spot" style={{ background: 'var(--chart-theory)' }} />биномиальное</span>
           <span><i className="spot" style={{ background: 'var(--chart-4)' }} />Пуассон</span>
           <span><i className="spot" style={{ background: 'var(--chart-3)' }} />нормальное</span>
         </div>
+        <Plot spec={spec} label={`${n} попыток, шанс ${num(p)}. Среднее число успехов: по теории ${approx(mean)}${sim.data ? `, в опыте ${approx(sim.data.mean)}` : ''}`} />
       </>}>
       <Slider label={<Inline s="Попыток $n$" />} value={n} min={5} max={100} step={5} onChange={setN} />
       <Slider label={<Inline s="Шанс успеха $p$" />} value={p} min={0.02} max={0.98} step={0.02} onChange={setP} show={num} />
@@ -91,7 +91,7 @@ function Stick() {
     <SimFrame sim={sim} theory={0.25} exp={sim.data?.share ?? null} what="Вероятность треугольника"
       lead="Ломаем палку в двух случайных местах. Как часто из трёх кусков складывается треугольник?"
       axis="Второй разлом" xAxis="Первый разлом"
-      note="Каждая точка это одна палка. Треугольник складывается, когда любой кусок короче половины. Это два треугольника площадью $\dfrac{1}{8}$ каждый. На рисунке первые 2500 палок."
+      note="Каждая точка это одна палка. Треугольник складывается, когда любой кусок короче половины. Подходящие точки заполняют два треугольника площадью $\dfrac{1}{8}$ каждый. На рисунке первые 2500 палок."
       plot={<Plot spec={spec} label={`Подходящие палки лежат в двух треугольниках внутри квадрата. Доля по теории 0.25${sim.data ? `, в опыте ${approx(sim.data.share)}` : ''}`} />}>
       {null}
     </SimFrame>

@@ -12,6 +12,8 @@ export type Pen = {
   dot: (x: number, y: number, c: string, r?: number) => void
 }
 export type PlotSpec = {
+  /** Одинаковый масштаб осей: поле квадратное. */
+  square?: boolean
   x: [number, number]; y: [number, number]
   xTicks: number[]; yTicks: number[]
   fmtX?: (v: number) => string; fmtY?: (v: number) => string
@@ -69,7 +71,7 @@ export function Plot({ spec, label }: { spec: PlotSpec; label: string }) {
   }, [])
   const at = (e: React.PointerEvent) => { hover.current = e.nativeEvent.offsetX; paint() }
   return (
-    <div className="sim__plot">
+    <div className="sim__plot" data-square={spec.square}>
       <canvas ref={canvas} role="img" aria-label={label} onPointerMove={at} onPointerDown={at} onPointerLeave={() => { hover.current = null; paint() }} />
       <div className="sim__tip" ref={tip} hidden />
     </div>

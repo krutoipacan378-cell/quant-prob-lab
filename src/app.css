@@ -27,7 +27,9 @@
 @media (max-width: 350px) { .tabs a { font-size: var(--fs-xs); } }
 
 /* Обозначения под точечным графиком */
-.sim__legend { margin-top: var(--sp-3); }
+.sim__legend { margin-bottom: var(--sp-2); }
+.sim__tip { max-width: 100%; white-space: normal; }
+.sim__plot[data-square="true"] { height: auto; aspect-ratio: 1; width: 100%; max-width: 400px; margin-inline: auto; }
 .spot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
 
 /* Дробь в строке раздвигает только свою строку */
