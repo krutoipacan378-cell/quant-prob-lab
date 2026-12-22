@@ -26,28 +26,30 @@ function Ci() {
   const theory = 1 - normalTail(k), half = k / Math.sqrt(n)
   const missed = sim.data?.first.filter((m) => Math.abs(m) > half).length ?? 0
   const spec = useMemo<PlotSpec>(() => {
-    const top = Math.ceil(((k + 3.2) / Math.sqrt(n)) * 10) / 10
     return {
-      x: [0, 51], y: [-top, top], xTicks: [1, 10, 20, 30, 40, 50], yTicks: [-top, 0, top],
-      draw: ({ line, g, X, Y, color }) => {
+      // ось не зависит от n, чтобы было видно, как интервалы сужаются
+      x: [0, 51], y: [-2, 2], xTicks: [1, 10, 20, 30, 40, 50], yTicks: [-2, -1, 0, 1, 2],
+      draw: ({ line, g, X, Y, x0, x1, y0, y1, color }) => {
+        g.save(); g.beginPath(); g.rect(x0, y1, x1 - x0, y0 - y1); g.clip()
         line([[0, 0], [51, 0]], color('theory'), 2.5)
         sim.data?.first.forEach((m, i) => {
           const miss = Math.abs(m) > half
           line([[i + 1, m - half], [i + 1, m + half]], color(miss ? '4' : 'exp'), miss ? 3.5 : 2)
           g.beginPath(); g.arc(X(i + 1), Y(m), miss ? 4 : 2.5, 0, 7); g.fillStyle = color(miss ? '4' : 'exp'); g.fill()
         })
+        g.restore()
       },
       tip: (x) => {
         const i = Math.min(50, Math.max(1, Math.round(x))), m = sim.data?.first[i - 1]
         return m === undefined ? null : { x: i, y: m, text: `№ ${i}: от ${(m - half).toFixed(2)} до ${(m + half).toFixed(2)}, ${Math.abs(m) > half ? 'промах' : 'накрыл'}` }
       },
     }
-  }, [n, k, half, sim.data])
+  }, [half, sim.data])
   return (
     <SimFrame sim={sim} theory={theory} exp={sim.data?.cover ?? null} what="Доля интервалов, накрывших правду"
-      lead="Настоящее среднее равно 0. Каждый раз берём $n$ измерений с $\sigma = 1$ и строим интервал. Как часто он накрывает правду?"
+      lead="Настоящее среднее равно 0. У одного измерения $\sigma = 1$, у среднего $\sigma = \dfrac{1}{\sqrt{n}}$. Как часто интервал накрывает правду?"
       axis="Интервал для среднего" xAxis="Номер выборки"
-      note={`${sim.data ? `Из первых ${sim.data.first.length} интервалов промахнулись ${missed}. ` : ''}Больше измерений делает интервалы уже, но доля промахов та же: её задаёт только ширина в сигмах.`}
+      note={`${sim.data ? `Промахов среди первых ${sim.data.first.length} интервалов: ${missed}. ` : ''}Больше измерений делает интервалы уже, но доля промахов та же: её задаёт только полуширина в сигмах среднего.`}
       plot={<>
         <div className="legend sim__legend" role="group" aria-label="Обозначения">
           <span><i className="spot" style={{ background: 'var(--chart-theory)' }} />правда</span>
@@ -57,7 +59,7 @@ function Ci() {
         <Plot spec={spec} label={`Первые 50 интервалов, промахов ${missed}. Накрывают правду: по теории ${approx(theory)}${sim.data ? `, в опыте ${approx(sim.data.cover)}` : ''}`} />
       </>}>
       <Slider label={<Inline s="Измерений $n$" />} value={n} min={4} max={100} step={1} onChange={setN} />
-      <Slider label="Ширина, ± сигм" value={k} min={0.5} max={3} step={0.1} onChange={(v) => setK(+v.toFixed(1))} show={num} />
+      <Slider label="Полуширина, в σ среднего" value={k} min={0.5} max={3} step={0.1} onChange={(v) => setK(+v.toFixed(1))} show={num} />
     </SimFrame>
   )
 }
@@ -87,7 +89,7 @@ function Reg() {
     <SimFrame sim={sim} theory={theory} exp={sim.data?.sd ?? null} what="Разброс σ найденного наклона"
       lead="Настоящая прямая $y = x$, к точкам добавлен шум. Насколько разные прямые найдёт регрессия?"
       axis="Значение y" xAxis="Значение x"
-      note={`Настоящий наклон 1${sim.data ? `, в среднем нашли $${approx(sim.data.mean)}$` : ''}. ${theory > 0.5 ? 'Здесь $2\\sigma$ больше самого наклона: по одной выборке связь можно и не заметить.' : 'Здесь $2\\sigma$ меньше наклона: связь обычно видна по одной выборке.'} На рисунке первые 40 прямых и точки первой выборки.`}
+      note={`Настоящий наклон 1${sim.data ? `, в среднем нашли $${approx(sim.data.mean)}$` : ''}. Два разброса наклона это ${approx(2 * theory)}: ${theory > 0.5 ? 'больше самого наклона, по одной выборке связь легко не заметить.' : theory > 0.33 ? 'чуть меньше самого наклона, по одной выборке связь видна не всегда.' : 'намного меньше самого наклона, связь обычно видна по одной выборке.'} На рисунке первые 40 прямых и точки первой выборки.`}
       plot={<>
         <div className="legend sim__legend" role="group" aria-label="Обозначения">
           <span><i className="spot" style={{ background: 'var(--chart-theory)' }} />настоящая прямая</span>

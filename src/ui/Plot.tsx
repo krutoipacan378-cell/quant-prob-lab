@@ -46,7 +46,7 @@ export function Plot({ spec, label }: { spec: PlotSpec; label: string }) {
     g.lineWidth = 1; g.strokeStyle = color('grid'); g.fillStyle = color('axis'); g.textBaseline = 'middle'; g.textAlign = 'right'
     for (const t of s.yTicks) { const y = Math.round(Y(t)) + 0.5; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); g.fillText(fy(t), x0 - 8, y) }
     g.textBaseline = 'alphabetic'; g.textAlign = 'center'
-    for (const t of s.xTicks) g.fillText(fx(t), Math.min(x1 - 4, X(t)), h - 5)
+    for (const t of s.xTicks) g.fillText(fx(t), Math.min(w - 1 - g.measureText(fx(t)).width / 2, X(t)), h - 5)
     s.draw({
       g, color, X, Y, x0, x1, y0, y1,
       line: (pts, col, width) => { g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(X(a), Y(b)) : g.moveTo(X(a), Y(b)))); g.strokeStyle = col; g.lineWidth = width; g.lineJoin = 'round'; g.stroke() },

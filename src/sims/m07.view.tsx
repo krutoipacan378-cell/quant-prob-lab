@@ -28,13 +28,13 @@ function Lln() {
     const at = marks(n), sd = (k: number) => Math.sqrt((p * (1 - p)) / k)
     const edge = (sign: number) => at.map((k): [number, number] => [k, Math.min(1, Math.max(0, p + sign * 2 * sd(k)))])
     return {
-      x: [1, n], y: [0, 1], xTicks: [1, n / 2, n], yTicks: [0, 0.5, 1],
+      x: [1, n], y: [-0.04, 1.04], xTicks: [1, n / 2, n], yTicks: [0, 0.5, 1],
       draw: ({ line, g, color }) => {
+        line([[1, p], [n, p]], color('axis'), 1.5)
+        line(edge(1), color('theory'), 2.5); line(edge(-1), color('theory'), 2.5)
         g.globalAlpha = 0.65
         for (const path of sim.data?.paths ?? []) line(path.map((y, i) => [at[i], y]), color('exp'), 1.25)
         g.globalAlpha = 1
-        line([[1, p], [n, p]], color('axis'), 1.5)
-        line(edge(1), color('theory'), 2.5); line(edge(-1), color('theory'), 2.5)
       },
       tip: (x) => {
         const k = Math.min(n, Math.max(1, Math.round(x)))
@@ -51,6 +51,7 @@ function Lln() {
         <div className="legend sim__legend" role="group" aria-label="Обозначения">
           <span><i className="spot" style={{ background: 'var(--chart-exp)' }} />серии</span>
           <span><i className="spot" style={{ background: 'var(--chart-theory)' }} />коридор ±2σ</span>
+          <span><i className="spot" style={{ background: 'var(--chart-axis)' }} />вероятность p</span>
         </div>
         <Plot spec={spec} label={`Доля успехов в ${n} попытках: разброс по теории ${approx(theory)}${sim.data ? `, в опыте ${approx(sim.data.rms)}` : ''}`} />
       </>}>
@@ -82,7 +83,7 @@ function Clt() {
     <SimFrame sim={sim} theory={theory} exp={sim.data?.out ?? null} what="Доля сумм дальше 1σ от среднего"
       lead="Складываем $n$ одинаковых случайных величин. С какого $n$ сумма становится похожа на колокол?"
       axis="Плотность" xAxis="Отклонение суммы от среднего, в сигмах"
-      note={['Равномерное слагаемое уже при $n = 3$ почти не отличить от колокола.', 'Экспоненциальное слагаемое скошено вправо. Даже при $n = 10$ видно, что пик левее нуля.', 'Две горки: слагаемое около $-1$ или около $1$, середины нет. Поставь $n = 1$, потом 2, 3 и смотри, как провал заполняется.'][kind] + ' Теория здесь это предел при большом $n$, поэтому при малом $n$ расхождение настоящее.'}
+      note={['Равномерное слагаемое уже при $n = 3$ почти не отличить от колокола.', 'Экспоненциальное слагаемое скошено вправо. Даже при $n = 10$ видно, что пик левее нуля.', 'Две горки: слагаемое около $-1$ или около $1$, середины нет. Поставь $n = 1$, потом 2, 3 и смотри, как провал заполняется.'][kind] + ' «Теория» здесь это значение для колокола, то есть предел при большом $n$. Поэтому при малом $n$ расхождение настоящее.'}
       plot={<>
         <div className="legend sim__legend" role="group" aria-label="Обозначения">
           <span><i className="spot" style={{ background: 'var(--chart-exp)' }} />суммы</span>

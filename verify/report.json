@@ -290,7 +290,7 @@
    "309a0029e850f913"
   ],
   "m07-notes-3.2": [
-   "5164ad677047897d"
+   "840ceee40bb43a9d"
   ],
   "m07-notes-4.2": [
    "a7aa18092d8b7e34"
@@ -326,7 +326,7 @@
    "d9df759010995ff9"
   ],
   "m08-notes-3.6": [
-   "0c94268d3aabc449"
+   "f027819449fe9ef8"
   ],
   "m08-notes-4.2": [
    "701b5b9480a290d4"
@@ -807,7 +807,7 @@
     "численно"
    ],
    "ok": true,
-   "print": "42f64af25c55d641"
+   "print": "1d86d1261406416a"
   },
   "m07-p01": {
    "methods": [
@@ -849,7 +849,7 @@
     "численно"
    ],
    "ok": true,
-   "print": "614e7ac5c3684c12"
+   "print": "4f69aa92306b6a1a"
   },
   "m07-p07": {
    "methods": [
@@ -863,28 +863,28 @@
     "численно"
    ],
    "ok": true,
-   "print": "5bdee9bd897efd02"
+   "print": "f345360ba1d06712"
   },
   "m08-boss": {
    "methods": [
     "численно"
    ],
    "ok": true,
-   "print": "b229cd633b1e8a08"
+   "print": "65a6495abdcd59f5"
   },
   "m08-p01": {
    "methods": [
     "дроби"
    ],
    "ok": true,
-   "print": "3fc65e7074c21809"
+   "print": "669f349b57085753"
   },
   "m08-p02": {
    "methods": [
     "численно"
    ],
    "ok": true,
-   "print": "4ff7d0b4da694ec3"
+   "print": "dc90bef4c56fed72"
   },
   "m08-p03": {
    "methods": [
