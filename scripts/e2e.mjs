@@ -147,10 +147,16 @@ async function sims() {
     const tabs = await page.$$eval('.page > div .seg[aria-label="Симуляция"] button', (b) => b.map((x) => x.innerText))
     for (const tab of tabs.length ? tabs : ['']) {
       if (tab) await click(page, tab)
-      await click(page, 'Запустить')
-      await page.waitForFunction(() => /10.?000/.test([...document.querySelectorAll('.compare dd')][3].innerText), { timeout: 15000 })
-      const [t, e] = await page.$$eval('.compare dd', (d) => d.map((x) => +x.innerText))
-      assert(Math.abs(t - e) < 0.1 * Math.abs(t), `модуль ${n} ${tab}: теория ${t}, опыт ${e}`)
+      const measure = async () => {
+        await click(page, 'Запустить')
+        await page.waitForFunction(() => /10.?000/.test([...document.querySelectorAll('.compare dd')][3].innerText), { timeout: 15000 })
+        return page.$$eval('.compare dd', (d) => d.map((x) => +x.innerText))
+      }
+      const far = ([t, e]) => Math.abs(t - e) >= 0.1 * Math.abs(t)
+      // у орлянки допуск равен 3,3 стандартной ошибки: раз на тысячу запусков промах случаен, два подряд уже поломка
+      let r = await measure()
+      if (far(r)) { console.log(`  повтор: модуль ${n} ${tab}: теория ${r[0]}, опыт ${r[1]}`); await click(page, 'Сбросить'); r = await measure() }
+      assert(!far(r), `модуль ${n} ${tab}: теория ${r[0]}, опыт ${r[1]}`)
       assert.equal(await page.$$eval('.katex-error', (k) => k.length), 0)
       await page.screenshot({ path: `${shots}sim-m${n}-${tabs.indexOf(tab)}.png` })
     }
