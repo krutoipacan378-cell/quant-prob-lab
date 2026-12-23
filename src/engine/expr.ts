@@ -88,9 +88,15 @@ function lex(src: string, vars: string[]): Tok[] {
     const numRe = inArgs ? /^(?:\d+(?:\.\d+)?|\.\d+)/ : /^(?:\d{1,3}(?: \d{3})+(?!\d)(?:[.,]\d+)?|\d+(?:[.,]\d+)?|\.\d+)/
     const m = numRe.exec(rest)
     if (m) {
-      const raw = m[0].replace(/ /g, '').replace(',', '.')
-      out.push({ k: 'num', raw: raw.startsWith('.') ? '0' + raw : raw, dec: raw.includes('.'), sp })
+      let raw = m[0].replace(/ /g, '').replace(',', '.')
       i += m[0].length
+      const exp = /^e(\d{1,2})(?!\d)/.exec(s.slice(i)) // 1e6; запись 2e-1 остаётся разностью с числом e
+      if (exp && +exp[1] <= 15) {
+        const [a, b = ''] = raw.split('.'), k = +exp[1]
+        raw = b.length <= k ? a + b.padEnd(k, '0') : `${a}${b.slice(0, k)}.${b.slice(k)}`
+        i += exp[0].length
+      }
+      out.push({ k: 'num', raw: raw.startsWith('.') ? '0' + raw : raw, dec: raw.includes('.'), sp })
       continue
     }
     if (rest.startsWith('\\frac') || rest.startsWith('\\binom')) {

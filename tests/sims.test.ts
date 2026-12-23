@@ -8,6 +8,8 @@ import { sims as m05 } from '../src/sims/m05.compute.ts'
 import { sims as m06 } from '../src/sims/m06.compute.ts'
 import { sims as m07 } from '../src/sims/m07.compute.ts'
 import { sims as m08 } from '../src/sims/m08.compute.ts'
+import { sims as m09 } from '../src/sims/m09.compute.ts'
+import { sims as m10 } from '../src/sims/m10.compute.ts'
 import { makeRng } from '../src/sims/rng.ts'
 
 const N = 400_000
@@ -93,4 +95,22 @@ it('м08: накрытие интервала и разброс наклона',
   const r = m08.reg({ n: 11, s: 1 }, makeRng(18)); r.step(N)
   // x от -1 до 1 с шагом 0.2, сумма квадратов 4.4
   near((r.snapshot() as { sd: number }).sd, 1 / Math.sqrt(4.4), 0.003)
+})
+it('м09: орлянка против умного соперника и доход аукциона', () => {
+  const g = m09.pennies({ c: 2 }, makeRng(19)); g.step(100_000)
+  const d = g.snapshot() as { mean: number[] }
+  // p = 0: соперник кладёт орла, p = 0.5: тоже выбирает худшее для нас, p = 1: решку
+  ;[[0, -2], [10, -0.5], [20, -2]].forEach(([i, v]) => near(d.mean[i], v, 0.03))
+  for (const kind of [0, 1]) {
+    const a = m09.auction({ n: 4, kind }, makeRng(20)); a.step(N)
+    near((a.snapshot() as { mean: number }).mean, 3 / 5, 0.002)
+  }
+})
+it('м10: рост капитала и прибыль маркетмейкера', () => {
+  const k = m10.kelly({ p: 0.6, f: 0.2 }, makeRng(21)); k.step(20_000)
+  near((k.snapshot() as { growth: number }).growth, 0.6 * Math.log(1.2) + 0.4 * Math.log(0.8), 0.001)
+  const m = m10.maker({ share: 0.2 }, makeRng(22)); m.step(40_000)
+  const d = m.snapshot() as { mean: number[] }
+  // отступ 5: незнающие 0.8 · 5 · 0.5 = 2, знающие 0.2 · (−5) = −1, трейдеров 20
+  near(d.mean[10], 20, 0.8); near(d.mean[0], -40, 0.8)
 })

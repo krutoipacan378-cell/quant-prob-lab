@@ -150,7 +150,7 @@ async function sims() {
       await click(page, 'Запустить')
       await page.waitForFunction(() => /10.?000/.test([...document.querySelectorAll('.compare dd')][3].innerText), { timeout: 15000 })
       const [t, e] = await page.$$eval('.compare dd', (d) => d.map((x) => +x.innerText))
-      assert(Math.abs(t - e) < 0.1 * t, `модуль ${n} ${tab}: теория ${t}, опыт ${e}`)
+      assert(Math.abs(t - e) < 0.1 * Math.abs(t), `модуль ${n} ${tab}: теория ${t}, опыт ${e}`)
       assert.equal(await page.$$eval('.katex-error', (k) => k.length), 0)
       await page.screenshot({ path: `${shots}sim-m${n}-${tabs.indexOf(tab)}.png` })
     }

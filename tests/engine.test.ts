@@ -106,3 +106,11 @@ it('подстановка чисел', () => {
   expect(fill('{{n}} и {{=n/4}} и {{~1/n}}', { n: 3 })).toBe('3 и \\dfrac{3}{4} и 0.3333')
   expect(fill('{{a|раз|раза|раз}}, {{b|раз|раза|раз}}, {{c|раз|раза|раз}}, {{d|раз|раза|раз}}', { a: 1, b: 3, c: 12, d: 5 })).toBe('1\u00a0раз, 3\u00a0раза, 12\u00a0раз, 5\u00a0раз')
 })
+
+it('запись с порядком: 1e6, а 2e и 2e-1 по-прежнему про число e', () => {
+  expect(calc('1e6').x).toBe(1_000_000)
+  expect(calc('1.5e3').x).toBe(1500)
+  expect(calc('1.2345e2').x).toBeCloseTo(123.45, 12)
+  expect(calc('2e').x).toBeCloseTo(2 * Math.E, 12)
+  expect(calc('2e-1').x).toBeCloseTo(2 * Math.E - 1, 12)
+})

@@ -156,7 +156,7 @@ export function ProblemCard({ problem, variant = 0, draft: saved, onDraft, onDon
             <div className="feedback" data-kind={fb.kind}>
               {LOOK[fb.kind].icon && <Icon n={LOOK[fb.kind].icon!} />}
               <h2 className="feedback__title" style={{ fontSize: 'inherit' }}>
-                {LOOK[fb.kind].title}{fb.kind === 'correct' && <>: <Tex t={valToTeX(q.value)} />{q.unit && ` ${q.unit}`}</>}
+                {LOOK[fb.kind].title}{fb.kind === 'correct' && <>{q.range ? <>, наша оценка около {Math.round(q.value.x).toLocaleString('ru-RU')}</> : <>: <Tex t={valToTeX(q.value)} /></>}{q.unit && ` ${q.unit}`}</>}
               </h2>
               {fb.kind !== 'correct' && (
                 <div className="feedback__body">
