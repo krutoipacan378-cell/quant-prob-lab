@@ -116,7 +116,7 @@ async function main() {
   assert.deepEqual(await state(fresh), saved); step('импорт прогресса')
 
   // все экраны: телефон и ноутбук, обе темы
-  const screens = { today: '#/', modules: '#/modules', review: '#/review', progress: '#/progress', notes: '#/m/0/notes', sim: '#/m/0/sim', problem: '#/m/0/practice/3', boss: '#/m/0/boss', summary: '#/m/0/summary' }
+  const screens = { today: '#/', modules: '#/modules', review: '#/review', drill: '#/drill', progress: '#/progress', notes: '#/m/0/notes', sim: '#/m/0/sim', problem: '#/m/0/practice/3', boss: '#/m/0/boss', summary: '#/m/0/summary' }
   await Promise.all([[375, 812, true], [1280, 900, false]].flatMap((v) => ['dark', 'light'].map((t) => [...v, t])).map(async ([w, h, touch, theme]) => {
     const pg = await open(w, h, touch)
     await pg.evaluate((k, s) => localStorage.setItem(k, s), KEY, JSON.stringify({ ...saved, settings: { theme } }))
@@ -226,9 +226,94 @@ async function regressions() {
   step('находки ревью закрыты')
 }
 
+async function drill() {
+  const jump = (pg, s) => pg.evaluate((s) => { const now = Date.now; Date.now = () => now() + s * 1000 }, s)
+  const solve = (s) => String(eval(s.replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/(\S+)% от (\S+)/, '$1*$2/100')))
+  const shown = (pg) => text(pg, '.drill__expr')
+  const sprint = async (pg, touch) => {
+    const a = solve(await shown(pg))
+    if (touch) for (const c of a) await pg.tap(`.key[data-v="${c}"]`); else await pg.keyboard.type(a)
+    await wait(40)
+  }
+  const laptop = async () => {
+    const pg = await open(1280, 900)
+    await go(pg, '#/drill/go'); assert.match(pg.url(), /#\/drill$/, 'игра без настройки')
+    await click(pg, 'Начать')
+    await pg.keyboard.type('x'); assert.equal(await pg.$eval('.drill__input', (e) => e.value), '')
+    for (let i = 0; i < 5; i++) await sprint(pg)
+    await pg.mouse.click(100, 500); await sprint(pg) // клик мимо поля не теряет цифры
+    assert.match(await text(pg, '.drill__score'), /^6/)
+    assert.deepEqual((await state(pg)).drills ?? [], [])
+    await jump(pg, 111); await wait(250); assert(await pg.$('.timer[data-low]'), 'последние 10 секунд не отмечены')
+    await jump(pg, 10); await wait(400)
+    assert.equal(await text(pg, '.result__value'), '6')
+    const [d] = (await state(pg)).drills
+    assert.deepEqual([d.k, d.s, d.ok, d.bad], ['s120-asmd-n', 6, 6, 0])
+    await click(pg, 'Ещё раз'); await sprint(pg); await jump(pg, 130); await wait(400)
+    assert.match(await text(pg, '.result__note'), /До рекорда не хватило 5/)
+    // выход посреди игры ничего не записывает
+    await click(pg, 'Ещё раз'); await sprint(pg)
+    await pg.click('.drill__top a'); await wait(500); assert.match(pg.url(), /drill\/go$/, 'выход без вопроса')
+    await pg.click('.drill__top a'); await wait(300); assert.match(pg.url(), /#\/drill$/)
+    assert.equal((await state(pg)).drills.length, 2); assert.equal(await text(pg, '.result__value'), '6')
+    step('счёт на скорость и рекорд')
+
+    // 80 вопросов: клавиши 1–4 и пропуск, итог сходится со счётом
+    await click(pg, '80 за 8 минут'); await click(pg, 'Начать')
+    for (let i = 0; i < 80; i++) {
+      assert.match(await text(pg, '.drill__score'), new RegExp(`^${i + 1}\\s`))
+      assert.equal(await pg.$$eval('.choices .btn', (b) => new Set(b.map((x) => x.innerText)).size), 4)
+      if (i === 7) { await pg.focus('.choices .btn:nth-child(3)'); await pg.keyboard.press('Enter'); assert.equal(await pg.evaluate(() => document.activeElement.parentElement.className), 'choices'); continue }
+      await pg.keyboard.press(String(i % 5))
+    }
+    await wait(200)
+    assert.match(await text(pg), /Все вопросы пройдены/); assert.equal(await pg.$$eval('.katex-error', (e) => e.length), 0)
+    const t = (await state(pg)).drills.at(-1)
+    assert.deepEqual([t.k, t.ok + t.bad, t.s], ['t80', 64, t.ok - t.bad])
+    assert.equal(await text(pg, '.result__value'), String(t.s).replace('-', '−'))
+    await pg.reload({ waitUntil: 'networkidle0' }); assert.match(pg.url(), /#\/drill$/)
+    assert.equal((await state(pg)).drills.length, 3); step('80 вопросов')
+  }
+  const phone = async (w, h) => {
+    const pg = await open(w, h, true)
+    await go(pg, '#/drill'); await noSideScroll(pg, `счёт ${w}`)
+    const nav = await pg.$$eval('.nav__link', (a) => a.map((x) => { const r = document.createRange(); r.selectNodeContents(x); const b = r.getBoundingClientRect(); return [b.left, b.right] }))
+    assert(nav.every(([l, r], i) => l >= 0 && r <= w && (!i || l - nav[i - 1][1] >= 4)), `пункты навигации слиплись на ${w}`)
+    await click(pg, 'Крупные'); await click(pg, 'Проценты'); await click(pg, 'Начать')
+    for (let i = 0; i < 25; i++) {
+      await noSideScroll(pg, `пример ${w}`)
+      assert(await pg.$eval('.drill__expr', (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width <= innerWidth && r.getClientRects().length >= 1 && e.getBoundingClientRect().height < 130 }), `пример не помещается на ${w}: ${await shown(pg)}`)
+      await sprint(pg, true)
+    }
+    assert(await pg.$eval('.keys--num', (e) => e.getBoundingClientRect().bottom <= innerHeight + 1), `клавиши ниже экрана на ${w}×${h}`)
+    assert.match(await text(pg, '.drill__score'), /^25/)
+    await jump(pg, 130); await wait(400); await noSideScroll(pg, `итог ${w}`)
+    await go(pg, '#/drill'); await click(pg, '80 за 8 минут'); await click(pg, 'Начать')
+    for (let i = 0; i < 24; i++) {
+      await noSideScroll(pg, `вопрос ${w}`)
+      assert(await pg.$eval('.drill__dock', (e) => e.getBoundingClientRect().bottom <= innerHeight + 1), `варианты ниже экрана на ${w}×${h}`)
+      await wait(210); await (await pg.$$('.choices .btn'))[i % 4].tap(); await wait(30)
+    }
+    await jump(pg, 500); await wait(400); await noSideScroll(pg, `итог теста ${w}`)
+  }
+  // планшет и телефон на боку: цифры и варианты есть и помещаются без прокрутки
+  const wide = async (w, h) => {
+    const pg = await open(w, h, true)
+    for (const [mode, sel] of [['На скорость', '.keys--num .key'], ['80 за 8 минут', '.drill__dock .btn']]) {
+      await go(pg, '#/drill'); await click(pg, mode); await click(pg, 'Начать')
+      if (mode === 'На скорость') await sprint(pg, true)
+      assert(await pg.$$eval(sel, (b) => b.length > 4 && b.every((x) => x.offsetHeight >= 44 && x.getBoundingClientRect().bottom <= innerHeight + 1)), `${mode}: кнопки не видны на ${w}×${h}`)
+      await noSideScroll(pg, `${mode} ${w}×${h}`)
+      await pg.screenshot({ path: `${shots}app-drill-${sel.length}-${w}.png` })
+    }
+  }
+  await Promise.all([laptop(), phone(320, 568), phone(375, 660), wide(568, 320), wide(667, 375), wide(1024, 768)])
+  step('счёт на телефоне 320 и 375')
+}
+
 // независимые части идут одновременно
 try {
-  await Promise.all([main(), sims(), phones(), regressions()])
+  await Promise.all([main(), sims(), phones(), regressions(), drill()])
   assert.deepEqual(errors, []); step('консоль без ошибок')
 } finally { await browser.close(); await server?.close() }
 process.exit(0)

@@ -1,4 +1,5 @@
 // Прогресс ученика: чистые функции над одним объектом, который лежит в localStorage.
+import { setupOf } from './drill.ts'
 
 export type Quality = 'clean' | 'hinted' | 'shown'
 export type ProblemRecord = {
@@ -12,6 +13,9 @@ export type SrsCard = { due: string; step: number; variant: number }
 /** Незаконченная попытка: переживает перезагрузку страницы. */
 export type Draft = { wrongs: number; hints: number; shown: boolean; input: string }
 
+/** Попытка устного счёта. k: настройки (см. drill.ts), s: результат. */
+export type DrillRecord = { k: string; at: string; s: number; ok: number; bad: number }
+
 export type Progress = {
   version: 1
   solved: Record<string, ProblemRecord>
@@ -21,11 +25,12 @@ export type Progress = {
   notes: Record<string, string>
   /** Сколько заданий закрыто в день. */
   days: Record<string, number>
+  drills: DrillRecord[]
   settings: { theme: 'dark' | 'light' }
 }
 
 export const emptyProgress = (): Progress => ({
-  version: 1, solved: {}, srs: {}, drafts: {}, notes: {}, days: {}, settings: { theme: 'dark' },
+  version: 1, solved: {}, srs: {}, drafts: {}, notes: {}, days: {}, drills: [], settings: { theme: 'dark' },
 })
 
 // ---------- даты ----------
@@ -76,6 +81,15 @@ export const dueIds = (p: Progress, today = dayKey()) =>
 
 export const readNotes = (p: Progress, mod: string, day = dayKey()): Progress =>
   p.notes[mod] ? p : { ...p, notes: { ...p.notes, [mod]: day }, days: bump(p, day) }
+
+// ---------- устный счёт ----------
+export const recordDrill = (p: Progress, d: DrillRecord): Progress => ({ ...p, drills: [...p.drills, d], days: bump(p, d.at) })
+export const drillsOf = (p: Progress, k: string) => p.drills.filter((d) => d.k === k)
+export const bestOf = (p: Progress, k: string): number | undefined => {
+  const s = drillsOf(p, k).map((d) => d.s)
+  return s.length ? Math.max(...s) : undefined
+}
+export const solvedDrills = (p: Progress) => p.drills.reduce((n, d) => n + d.ok, 0)
 
 // ---------- сводки ----------
 /** Дни подряд. Сегодня ещё не занимался — серия держится до конца дня. */
@@ -132,6 +146,7 @@ export function parseProgress(raw: unknown): Progress | null {
     drafts: pick(raw.drafts, (v) => isObj(v) && nat(v.wrongs) && nat(v.hints) && typeof v.shown === 'boolean' && typeof v.input === 'string'),
     notes: pick(raw.notes, (v) => DAY.test(String(v))),
     days: pick(raw.days, nat),
+    drills: (Array.isArray(raw.drills) ? raw.drills : []).filter((d) => isObj(d) && typeof d.k === 'string' && setupOf(d.k) && DAY.test(String(d.at)) && Number.isInteger(d.s) && nat(d.ok) && nat(d.bad)) as DrillRecord[],
     settings: { theme: isObj(raw.settings) && raw.settings.theme === 'light' ? 'light' : 'dark' },
   }
 }

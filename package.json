@@ -8,7 +8,7 @@
     "typecheck": "tsc -p . --noEmit",
     "test": "vitest run",
     "content": "node scripts/lint-content.mjs",
-    "verify": "node scripts/export-content.mjs && python verify/run_all.py",
+    "verify": "node scripts/export-content.mjs && python verify/run_all.py && node scripts/export-drill.mjs && python verify/drill.py",
     "gate": "node scripts/gate.mjs",
     "build": "npm run typecheck && npm run content && npm run gate && vite build",
     "preview": "vite preview",

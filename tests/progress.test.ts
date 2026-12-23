@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import {
-  addDays, dueIds, emptyDraft, emptyProgress, finish, mastery, parseProgress, review, setDraft, streak, weakTopics,
+  addDays, bestOf, dueIds, emptyDraft, emptyProgress, finish, mastery, parseProgress, recordDrill, review, setDraft, solvedDrills, streak, weakTopics,
 } from '../src/engine/progress.ts'
 
 const D = '2026-12-20'
@@ -70,4 +70,16 @@ it('записи о заменённых задачах отбрасываютс
   expect(parseProgress(old)).toMatchObject({ solved: { 'm05-p08': rec }, days: { [D]: 4 } })
   expect(Object.keys(parseProgress(old)!.srs)).toEqual(['m02-p02'])
   expect(Object.keys(parseProgress(old)!.solved)).toEqual(['m05-p08'])
+})
+
+it('устный счёт: рекорд по одинаковым настройкам, битые записи отбрасываются', () => {
+  const k = 's120-asmd-n', d = (s: number, key = k) => ({ k: key, at: D, s, ok: s, bad: 0 })
+  let p = recordDrill(emptyProgress(), d(30))
+  p = recordDrill(recordDrill(p, d(41)), d(60, 's300-asmd-n'))
+  expect(bestOf(p, k)).toBe(41); expect(bestOf(p, 't80')).toBeUndefined()
+  expect(solvedDrills(p)).toBe(131); expect(p.days[D]).toBe(3)
+  expect(parseProgress(JSON.parse(JSON.stringify(p)))).toEqual(p)
+  const { drills: _, ...old } = p
+  expect(parseProgress(old)!.drills).toEqual([]) // файл из прошлой версии
+  expect(parseProgress({ ...p, drills: [d(5), d(1, 's7-x-n'), { k }, 3] })!.drills).toEqual([d(5)])
 })

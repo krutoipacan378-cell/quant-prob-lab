@@ -158,14 +158,34 @@ const surface: Field = {
   },
 }
 
-const FIELDS: Field[] = [series, lattice, events, averages, gaps, cloud, walks, limits, intervals, orbits, surface]
+/** 11. Счёт в уме: спираль Улама. Числа идут по спирали от центра, простые яркие и выстраиваются по диагоналям. */
+const SIDE = 73, PRIME = (() => {
+  const s = new Uint8Array(SIDE * SIDE + 1).fill(1); s[0] = s[1] = 0
+  for (let i = 2; i * i < s.length; i++) if (s[i]) for (let k = i * i; k < s.length; k += i) s[k] = 0
+  return s
+})()
+const ulam: Field = {
+  count: SIDE * SIDE,
+  item(i, _r, p) {
+    const n = i + 1, k = Math.ceil((Math.sqrt(n) - 1) / 2), t = 2 * k, m = (t + 1) ** 2 - n, e = Math.max(1, t)
+    const side = Math.floor(m / e), d = m % e // от правого нижнего угла витка по часовой стрелке
+    const [x, y] = k === 0 ? [0, 0] : side === 0 ? [k - d, -k] : side === 1 ? [-k, -k + d] : side === 2 ? [-k + d, k] : [k, k - d]
+    const u = 2 / SIDE, a = x * u, b = y * u
+    if (!PRIME[n]) return p.dot(a, b, 0.5)
+    for (let j = -2; j <= 2; j++) p.line(a - 0.3 * u, b + 0.15 * j * u, a + 0.3 * u, b + 0.15 * j * u, 1)
+  },
+}
+/** Номер картинки, сколько на ней чисел всего и сколько видно до первого примера. */
+export const DRILL = { n: 11, count: SIDE * SIDE, start: 1500 }
+
+const FIELDS: Field[] = [series, lattice, events, averages, gaps, cloud, walks, limits, intervals, orbits, surface, ulam]
 
 /** Что считают прогоны модуля, для подписи. */
-export const UNIT = ['Квадратов', 'Путей', 'Точек', 'Серий бросков', 'Пауз', 'Точек', 'Блужданий', 'Кривых', 'Интервалов', 'Партий', 'Линий'] as const
+export const UNIT = ['Квадратов', 'Путей', 'Точек', 'Серий бросков', 'Пауз', 'Точек', 'Блужданий', 'Кривых', 'Интервалов', 'Партий', 'Линий', 'Чисел'] as const
 // Линий мало: добавляем их вразброс, чтобы форма была видна с самого начала. Число взаимно просто с количеством.
 const SPREAD: Record<number, number> = { 0: 37, 7: 25, 9: 17, 10: 29 }
 /** Картинке нужен квадрат. Остальные тянутся во всю ширину. */
-export const FIELDS_SQUARE = [true, true, true, false, false, true, false, true, true, true, true]
+export const FIELDS_SQUARE = [true, true, true, false, false, true, false, true, true, true, true, true]
 /** Какая доля прогонов уже набрана. У неготового модуля картинка полная, просто приглушена. */
 export const share = (solved: number, total: number) => (total ? solved / total : 1)
 export const runsOf = (n: number, s: number) => { const least = SPREAD[n] ? 0.2 : 0.07; return Math.max(1, Math.round(FIELDS[n].count * (least + (1 - least) * s))) }

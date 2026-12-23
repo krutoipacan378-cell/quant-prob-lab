@@ -14,6 +14,8 @@ type Props = {
   total: number
   /** Где центр картинки, в долях ширины и высоты, и какую долю высоты она занимает. */
   cx?: number; cy?: number; zoom?: number
+  /** Сколько прогонов показать, если они считаются не по задачам, и сколько из них было раньше. */
+  runs?: number; was?: number
   /** Набрать прогоны на глазах при появлении. */
   intro?: boolean
   /** Последняя задача только что решена: её прогоны прилетают тёплыми и остывают. */
@@ -22,14 +24,14 @@ type Props = {
   warm?: boolean
 }
 
-export function Field({ n, solved, total, cx = 0.5, cy = 0.5, zoom = 0.94, intro, fresh, warm }: Props) {
+export function Field({ n, solved, total, cx = 0.5, cy = 0.5, zoom = 0.94, runs, was, intro, fresh, warm }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
   const played = useRef(false)
 
   useEffect(() => {
     const c = ref.current!, g = c.getContext('2d')!
     let frame = 0, size = ''
-    const all = runsOf(n, share(solved, total)), before = fresh ? runsOf(n, share(solved - 1, total)) : 0
+    const all = runs ?? runsOf(n, share(solved, total)), before = fresh ? was ?? runsOf(n, share(solved - 1, total)) : 0
 
     const draw = (animate: boolean) => {
       cancelAnimationFrame(frame)
@@ -64,7 +66,7 @@ export function Field({ n, solved, total, cx = 0.5, cy = 0.5, zoom = 0.94, intro
     })
     ro.observe(c)
     return () => { ro.disconnect(); cancelAnimationFrame(frame) }
-  }, [n, solved, total, cx, cy, zoom, intro, fresh, warm])
+  }, [n, solved, total, runs, was, cx, cy, zoom, intro, fresh, warm])
 
   return <canvas ref={ref} className="field" aria-hidden="true" />
 }

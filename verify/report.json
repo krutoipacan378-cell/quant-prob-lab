@@ -1,4 +1,9 @@
 {
+ "drill": {
+  "checked": 160000,
+  "ok": true,
+  "print": "84b87db277acc13e"
+ },
  "notes": {
   "m00-notes-1.5": [
    "8f2a009ca64e2ce9"

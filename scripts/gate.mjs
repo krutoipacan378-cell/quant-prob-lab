@@ -1,5 +1,6 @@
 // Ворота сборки: каждая задача и каждый пример должны иметь пройденную проверку с текущим условием.
 import { existsSync, readFileSync } from 'node:fs'
+import { drillPrint } from './export-drill.mjs'
 import { fingerprint, loadModules, noteChecks, notePrint } from './load-content.mjs'
 const file = new URL('../verify/report.json', import.meta.url)
 const report = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { problems: {}, notes: {} }
@@ -18,5 +19,7 @@ for (const m of loadModules()) {
     if (!report.notes[c.id]?.includes(notePrint(c))) bad.push(`${c.id}: пример не проверен`)
   }
 }
+if (!report.drill?.ok) bad.push('счёт в уме: примеры не проверены')
+else if (report.drill.print !== drillPrint()) bad.push('счёт в уме: генератор изменился после проверки')
 if (bad.length) { console.error('Сборка остановлена. Запусти npm run verify.\n' + bad.join('\n')); process.exit(1) }
-console.log(`Проверено скриптами: задач ${n}, числовых примеров ${k}`)
+console.log(`Проверено скриптами: задач ${n}, числовых примеров ${k}, устного счёта ${report.drill.checked}`)

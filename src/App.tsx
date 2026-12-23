@@ -4,6 +4,7 @@ import { dueIds } from './engine/progress.ts'
 import { storageStatus, update, useProgress } from './engine/store.ts'
 import { useRoute } from './router.ts'
 import { ModuleScreen } from './screens/ModuleScreen.tsx'
+import { Drill } from './screens/Drill.tsx'
 import { Modules } from './screens/Modules.tsx'
 import { ProgressScreen } from './screens/ProgressScreen.tsx'
 import { Review } from './screens/Review.tsx'
@@ -14,6 +15,7 @@ import { Brand } from './ui/Field.tsx'
 const NAV: { id: string; t: string; icon: IconName }[] = [
   { id: '', t: 'Сегодня', icon: 'today' },
   { id: 'modules', t: 'Модули', icon: 'modules' },
+  { id: 'drill', t: 'Счёт', icon: 'drill' },
   { id: 'review', t: 'Повторение', icon: 'review' },
   { id: 'progress', t: 'Прогресс', icon: 'progress' },
 ]
@@ -26,7 +28,7 @@ export function App() {
   const route = useRoute()
   const [page = '', arg, sub = 'notes'] = route
   const due = dueIds(p).length
-  const focus = (page === 'm' && (sub === 'practice' || sub === 'boss')) || (page === 'review' && arg === 'go')
+  const focus = (page === 'm' && (sub === 'practice' || sub === 'boss')) || ((page === 'review' || page === 'drill') && arg === 'go')
   const theme = p.settings.theme
   // над картинкой модуля верхняя полоса прозрачная
   const stage = !['modules', 'review', 'progress'].includes(page) && (page !== 'm' || MODULES[Number(arg)])
@@ -60,6 +62,7 @@ export function App() {
         {page === 'm' ? <ModuleScreen n={Number(arg)} sub={sub} extra={route[3]} />
           : page === 'modules' ? <Modules />
             : page === 'review' ? <Review run={arg === 'go'} />
+              : page === 'drill' ? <Drill run={arg === 'go'} />
               : page === 'progress' ? <ProgressScreen />
                 : <Today />}
       </main>
