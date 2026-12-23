@@ -178,14 +178,36 @@ const ulam: Field = {
 /** Номер картинки, сколько на ней чисел всего и сколько видно до первого примера. */
 export const DRILL = { n: 11, count: SIDE * SIDE, start: 1500 }
 
-const FIELDS: Field[] = [series, lattice, events, averages, gaps, cloud, walks, limits, intervals, orbits, surface, ulam]
+/** 12. Интервью: игла Бюффона. Иглы длиной с промежуток падают на линии, пересечения горят тёплым. По их доле считается число пи. */
+const STRIPS = 8, GAP = 2 / STRIPS, needle = (r: Rand) => { const y = r() * 2 - 1, a = r() * Math.PI, h = (GAP / 2) * Math.sin(a); return { y, a, h, line: Math.floor((y + h + 1) / GAP), hit: Math.floor((y + h + 1) / GAP) !== Math.floor((y - h + 1) / GAP) } }
+const buffon: Field = {
+  count: 1500,
+  item(i, r, p) {
+    if (i <= STRIPS) { const y = i * GAP - 1; return p.line(-p.L, y, p.R, y, 0.42) }
+    const { y, a, h, line, hit } = needle(r), x = -p.L + r() * (p.L + p.R), w = (GAP / 2) * Math.cos(a)
+    p.line(x - w, y - h, x + w, y + h, hit ? 1 : 0.55)
+    if (!hit) return
+    const at = line * GAP - 1, u = x + (w * (at - y)) / h
+    p.warm(true); for (let k = 0; k < 90; k++) { const t = r() * 2 * Math.PI, d = 0.012 * Math.sqrt(r()); p.dot(u + d * Math.cos(t), at + d * Math.sin(t), 1.6) } p.warm(false)
+  },
+}
+export const INTERVIEW = { n: 12, lines: STRIPS + 1, start: 240, step: 20, count: 1500 }
+/** Те же иглы, что на картинке: сколько пересекли линию. */
+export function crossings(needles: number): number {
+  let n = 0
+  for (let k = 0; k < needles; k++) if (needle(mulberry(seedOf(INTERVIEW.n, k + INTERVIEW.lines))).hit) n++
+  return n
+}
+
+const FIELDS: Field[] = [series, lattice, events, averages, gaps, cloud, walks, limits, intervals, orbits, surface, ulam, buffon]
+const seedOf = (n: number, i: number) => n * 7919 + i * 104729 + 17
 
 /** Что считают прогоны модуля, для подписи. */
-export const UNIT = ['Квадратов', 'Путей', 'Точек', 'Серий бросков', 'Пауз', 'Точек', 'Блужданий', 'Кривых', 'Интервалов', 'Партий', 'Линий', 'Чисел'] as const
+export const UNIT = ['Квадратов', 'Путей', 'Точек', 'Серий бросков', 'Пауз', 'Точек', 'Блужданий', 'Кривых', 'Интервалов', 'Партий', 'Линий', 'Чисел', 'Игл'] as const
 // Линий мало: добавляем их вразброс, чтобы форма была видна с самого начала. Число взаимно просто с количеством.
 const SPREAD: Record<number, number> = { 0: 37, 7: 25, 9: 17, 10: 29 }
 /** Картинке нужен квадрат. Остальные тянутся во всю ширину. */
-export const FIELDS_SQUARE = [true, true, true, false, false, true, false, true, true, true, true, true]
+export const FIELDS_SQUARE = [true, true, true, false, false, true, false, true, true, true, true, true, false]
 /** Какая доля прогонов уже набрана. У неготового модуля картинка полная, просто приглушена. */
 export const share = (solved: number, total: number) => (total ? solved / total : 1)
 export const runsOf = (n: number, s: number) => { const least = SPREAD[n] ? 0.2 : 0.07; return Math.max(1, Math.round(FIELDS[n].count * (least + (1 - least) * s))) }
@@ -225,7 +247,7 @@ export function run(out: Layer, n: number, v: View, from: number, to: number, ho
       for (let k = 0; k < s; k++) splat(a + (dx * k) / s, b + (dy * k) / s, wt * len)
     },
   }
-  for (let k = from; k < to; k++) { const i = SPREAD[n] ? (k * SPREAD[n]) % f.count : k; f.item(i, mulberry(n * 7919 + i * 104729 + 17), pen) }
+  for (let k = from; k < to; k++) { const i = SPREAD[n] ? (k * SPREAD[n]) % f.count : k; f.item(i, mulberry(seedOf(n, i)), pen) }
 }
 
 /** Яркость, при которой точка становится белой. Растёт вместе с числом прогонов, но медленнее. */

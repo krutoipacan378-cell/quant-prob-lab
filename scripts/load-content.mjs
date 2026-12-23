@@ -11,8 +11,8 @@ const read = (p) => parse(readFileSync(new URL(p, ROOT), 'utf8'))
 export function loadModules() {
   return readdirSync(ROOT, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort().map((id) => {
     const problems = read(`${id}/problems.yaml`)
-    const extra = existsSync(new URL(`${id}/bank.yaml`, ROOT)) ? read(`${id}/bank.yaml`) : []
-    return { id, notes: read(`${id}/notes.yaml`), problems: [...problems, ...extra] }
+    const bank = existsSync(new URL(`${id}/bank.yaml`, ROOT)) ? read(`${id}/bank.yaml`) : [] // задачи Interview Mode
+    return { id, notes: read(`${id}/notes.yaml`), problems, bank }
   })
 }
 

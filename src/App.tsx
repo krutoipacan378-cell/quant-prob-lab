@@ -5,6 +5,7 @@ import { storageStatus, update, useProgress } from './engine/store.ts'
 import { useRoute } from './router.ts'
 import { ModuleScreen } from './screens/ModuleScreen.tsx'
 import { Drill } from './screens/Drill.tsx'
+import { Interview } from './screens/Interview.tsx'
 import { Modules } from './screens/Modules.tsx'
 import { ProgressScreen } from './screens/ProgressScreen.tsx'
 import { Review } from './screens/Review.tsx'
@@ -12,11 +13,13 @@ import { Today } from './screens/Today.tsx'
 import { Icon, type IconName } from './ui/kit.tsx'
 import { Brand } from './ui/Field.tsx'
 
-const NAV: { id: string; t: string; icon: IconName }[] = [
+// short: на телефоне шесть пунктов в ряд
+const NAV: { id: string; t: string; short?: string; icon: IconName }[] = [
   { id: '', t: 'Сегодня', icon: 'today' },
   { id: 'modules', t: 'Модули', icon: 'modules' },
   { id: 'drill', t: 'Счёт', icon: 'drill' },
-  { id: 'review', t: 'Повторение', icon: 'review' },
+  { id: 'interview', t: 'Интервью', icon: 'interview' },
+  { id: 'review', t: 'Повторение', short: 'Повтор', icon: 'review' },
   { id: 'progress', t: 'Прогресс', icon: 'progress' },
 ]
 
@@ -28,10 +31,10 @@ export function App() {
   const route = useRoute()
   const [page = '', arg, sub = 'notes'] = route
   const due = dueIds(p).length
-  const focus = (page === 'm' && (sub === 'practice' || sub === 'boss')) || ((page === 'review' || page === 'drill') && arg === 'go')
+  const focus = (page === 'm' && (sub === 'practice' || sub === 'boss')) || (['review', 'drill', 'interview'].includes(page) && arg === 'go')
   const theme = p.settings.theme
   // над картинкой модуля верхняя полоса прозрачная
-  const stage = !['modules', 'review', 'progress'].includes(page) && (page !== 'm' || MODULES[Number(arg)])
+  const stage = !['modules', 'review', 'progress'].includes(page) && !(page === 'interview' && arg) && (page !== 'm' || MODULES[Number(arg)])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -50,7 +53,8 @@ export function App() {
         <a className="nav__brand" href="#/"><Brand />Quant Prob Lab</a>
         {NAV.map((n) => (
           <a key={n.id} className="nav__link" href={`#/${n.id}`} aria-current={page === n.id || (page === 'm' && n.id === 'modules') ? 'page' : undefined}>
-            <Icon n={n.icon} /><span>{n.t}</span>
+            <Icon n={n.icon} />{n.short ? <><span className="only-phone">{n.short}</span><span className="only-desktop">{n.t}</span></> : <span>{n.t}</span>}
+            {n.id === 'interview' && p.interview && <span className="nav__count nav__live" role="img" aria-label="идёт" />}
             {n.id === 'review' && due > 0 && <span className="nav__count" aria-label={`к повторению: ${due}`}>{due}</span>}
           </a>
         ))}
@@ -63,6 +67,7 @@ export function App() {
           : page === 'modules' ? <Modules />
             : page === 'review' ? <Review run={arg === 'go'} />
               : page === 'drill' ? <Drill run={arg === 'go'} />
+              : page === 'interview' ? <Interview sub={arg} n={Number(sub)} />
               : page === 'progress' ? <ProgressScreen />
                 : <Today />}
       </main>

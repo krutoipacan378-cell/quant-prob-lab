@@ -37,6 +37,7 @@ export function Today() {
   const [first] = useState(() => !built)
   useEffect(() => { built = true }, [])
   const wide = useWide()
+  const left = (p.interview?.until ?? 0) - Date.now()
   const isNew = (id: string) => Boolean(p.solved[id]) && !seen.has(id)
 
   return (
@@ -44,11 +45,11 @@ export function Today() {
       <section className="hero stage">
         <ModuleField p={p} n={n} id={m.id} intro={first} fresh={list.some((q) => isNew(q.id))} cx={wide ? 0.7 : 0.5} cy={wide ? 0.5 : 0.36} zoom={wide ? 0.9 : 0.62} />
         <div className="hero__in">
-          <p>{step ? `Модуль ${n}` : 'Все готовые модули пройдены'}</p>
+          <p>{step ? `Модуль ${n}` : 'Все модули пройдены'}</p>
           <h1 className="hero__title">{m.name}</h1>
-          <p className="hero__next">{step ? <>{step.text}{step.title && <>: «{step.title}»</>}</> : 'Новые модули появятся здесь. Пока можно повторять.'}</p>
+          <p className="hero__next">{step ? <>{step.text}{step.title && <>: «{step.title}»</>}</> : 'Проверь себя на интервью: новые задачи, таймер, без подсказок.'}</p>
           <div className="hero__act">
-            {step ? <a className="btn btn--primary" href={step.href}>{step.btn}</a> : <a className="btn btn--primary" href="#/review">К повторению</a>}
+            {step ? <a className="btn btn--primary" href={step.href}>{step.btn}</a> : <a className="btn btn--primary" href="#/interview">К интервью</a>}
             <FieldNote p={p} n={n} id={m.id} />
           </div>
         </div>
@@ -62,6 +63,15 @@ export function Today() {
           <span>{days ? `${plural(days, 'день', 'дня', 'дней')} подряд` : 'Серия начнётся сегодня'}</span>
           <button className="btn btn--icon only-phone" style={{ marginLeft: 'auto' }} type="button" onClick={toggleTheme} aria-label="Сменить тему"><Icon n="theme" /></button>
         </div>
+        {p.interview && (
+          <section className="today__review">
+            <div className="row__body">
+              <h2 className="row__title">{left > 0 ? 'Интервью идёт' : 'Время интервью вышло'}</h2>
+              <p className="muted">{left > 0 ? `Осталось ${plural(Math.ceil(left / 60000), 'минута', 'минуты', 'минут')}` : 'Ответы готовы к проверке'}</p>
+            </div>
+            <a className="btn" href={left > 0 ? '#/interview/go' : '#/interview'}>{left > 0 ? 'Вернуться' : 'К результату'}</a>
+          </section>
+        )}
         {Object.keys(p.srs).length > 0 && (
           <section className="today__review">
             <div className="row__body">

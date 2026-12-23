@@ -16,6 +16,13 @@ export type Draft = { wrongs: number; hints: number; shown: boolean; input: stri
 /** Попытка устного счёта. k: настройки (см. drill.ts), s: результат. */
 export type DrillRecord = { k: string; at: string; s: number; ok: number; bad: number }
 
+/** Interview Mode: одна задача. v: набор чисел, ms: сколько времени ушло. */
+export type InterviewItem = { id: string; v: number; input: string; ms: number }
+export type Outcome = 'right' | 'wrong' | 'coarse' | 'empty'
+/** Идущее интервью: переживает перезагрузку, часы не останавливаются. */
+export type LiveInterview = { until: number; sec: number; items: InterviewItem[] }
+export type InterviewRecord = { at: string; sec: number; used: number; items: (InterviewItem & { r: Outcome })[] }
+
 export type Progress = {
   version: 1
   solved: Record<string, ProblemRecord>
@@ -26,11 +33,13 @@ export type Progress = {
   /** Сколько заданий закрыто в день. */
   days: Record<string, number>
   drills: DrillRecord[]
+  interview: LiveInterview | null
+  interviews: InterviewRecord[]
   settings: { theme: 'dark' | 'light' }
 }
 
 export const emptyProgress = (): Progress => ({
-  version: 1, solved: {}, srs: {}, drafts: {}, notes: {}, days: {}, drills: [], settings: { theme: 'dark' },
+  version: 1, solved: {}, srs: {}, drafts: {}, notes: {}, days: {}, drills: [], interview: null, interviews: [], settings: { theme: 'dark' },
 })
 
 // ---------- даты ----------
@@ -126,6 +135,9 @@ export function weakTopics(p: Progress, problems: Light[]): { topic: string; sco
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const nat = (x: unknown) => Number.isInteger(x) && (x as number) >= 0
+const isItem = (x: unknown) => isObj(x) && /^m\d\d-b\d\d$/.test(String(x.id)) && nat(x.v) && typeof x.input === 'string' && nat(x.ms)
+const isRun = (x: unknown): x is Record<string, unknown> & { items: unknown[] } => isObj(x) && nat(x.sec) && Array.isArray(x.items) && x.items.length > 0 && x.items.every(isItem)
+const isRecord = (x: unknown) => isRun(x) && DAY.test(String(x.at)) && nat(x.used) && x.items.every((i) => ['right', 'wrong', 'coarse', 'empty'].includes((i as { r: string }).r))
 
 /** Эти задачи заменены более сложными. Номера больше не используем, старые записи о них отбрасываем. */
 const RETIRED = new Set([
@@ -147,6 +159,8 @@ export function parseProgress(raw: unknown): Progress | null {
     notes: pick(raw.notes, (v) => DAY.test(String(v))),
     days: pick(raw.days, nat),
     drills: (Array.isArray(raw.drills) ? raw.drills : []).filter((d) => isObj(d) && typeof d.k === 'string' && setupOf(d.k) && DAY.test(String(d.at)) && Number.isInteger(d.s) && nat(d.ok) && nat(d.bad)) as DrillRecord[],
+    interview: isRun(raw.interview) && nat(raw.interview.until) ? raw.interview as unknown as LiveInterview : null,
+    interviews: (Array.isArray(raw.interviews) ? raw.interviews : []).filter(isRecord) as InterviewRecord[],
     settings: { theme: isObj(raw.settings) && raw.settings.theme === 'light' ? 'light' : 'dark' },
   }
 }

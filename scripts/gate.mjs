@@ -7,7 +7,7 @@ const report = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { pro
 const bad = []
 let n = 0, k = 0
 for (const m of loadModules()) {
-  for (const p of m.problems) {
+  for (const p of [...m.problems, ...m.bank]) {
     n++
     const r = report.problems[p.id]
     if (!r) bad.push(`${p.id}: нет проверки`)

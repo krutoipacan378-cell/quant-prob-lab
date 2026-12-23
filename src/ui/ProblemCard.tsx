@@ -5,29 +5,10 @@ import { grade, preview } from '../engine/grade.ts'
 import { instantiate } from '../engine/problem.ts'
 import { emptyDraft, qualityOf, type Draft, type Quality } from '../engine/progress.ts'
 import type { Problem } from '../engine/types.ts'
+import { Keys, pressKey, touch } from './Keys.tsx'
 import { Icon, type IconName } from './kit.tsx'
 import { Rich, Tex } from './Rich.tsx'
 import { useOverflow } from './useOverflow.ts'
-
-type KeyDef = { k: ReactNode; v: string; name?: string; c: string }
-const T = (t: string) => <Tex t={t} />
-const ph = 'key--phone', op = 'key--op'
-const digit = (d: string): KeyDef => ({ k: d, v: d, c: ph })
-const KEYS: KeyDef[] = [
-  digit('7'), digit('8'), digit('9'),
-  { k: <span className="key__frac"><i /><i /></span>, v: '/', name: 'Дробь', c: `${ph} ${op}` },
-  { k: T('x^{n}'), v: '^', name: 'Степень', c: op }, { k: T('\\sqrt{\\ }'), v: '√(', name: 'Корень', c: op },
-  { k: <Icon n="back" />, v: 'back', name: 'Стереть', c: `${ph} ${op}` },
-  digit('4'), digit('5'), digit('6'),
-  { k: '(', v: '(', c: `${ph} ${op}` }, { k: ')', v: ')', c: `${ph} ${op}` },
-  { k: T('C_n^k'), v: 'C(', name: 'Сочетания C(n, k)', c: op }, { k: '!', v: '!', name: 'Факториал', c: `${ph} ${op}` },
-  digit('1'), digit('2'), digit('3'),
-  { k: '+', v: '+', name: 'Плюс', c: `${ph} ${op}` }, { k: '−', v: '−', name: 'Минус', c: `${ph} ${op}` }, { k: '×', v: '×', name: 'Умножить', c: op },
-  { k: 'ln', v: 'ln(', name: 'Натуральный логарифм', c: op },
-  digit('0'), { k: '.', v: '.', name: 'Десятичная точка', c: ph }, { k: ',', v: ',', name: 'Запятая между числами', c: ph },
-  { k: T('e'), v: 'e', name: 'Число e', c: op }, { k: T('\\pi'), v: 'π', name: 'Число пи', c: op },
-  { k: <Icon n="left" />, v: 'left', name: 'Курсор влево', c: `${ph} ${op}` }, { k: <Icon n="right" />, v: 'right', name: 'Курсор вправо', c: `${ph} ${op}` },
-]
 
 type Feedback =
   | { kind: 'rough'; message: string }
@@ -43,7 +24,6 @@ const LOOK: Record<Feedback['kind'], { icon?: IconName; title: string }> = {
   correct: { icon: 'ok', title: 'Верно' },
   solution: { title: 'Решение' },
 }
-const touch = () => matchMedia('(pointer: coarse)').matches
 const NEXT_MS = 1600
 
 export function ProblemCard({ problem, variant = 0, draft: saved, onDraft, onDone, onNext, nextLabel, exit, top, head, art }: {
@@ -92,15 +72,7 @@ export function ProblemCard({ problem, variant = 0, draft: saved, onDraft, onDon
     save({ ...draft, input: v })
     if (fb?.kind === 'rough' || fb?.kind === 'wrong') setFb(null)
   }
-  const press = (v: string) => {
-    const el = input.current!
-    let a = el.selectionStart ?? el.value.length
-    const z = el.selectionEnd ?? a
-    if (v === 'left' || v === 'right') { a = Math.max(0, Math.min(el.value.length, a + (v === 'left' ? -1 : 1))); el.focus(); el.setSelectionRange(a, a); return }
-    if (v === 'back') { if (a === z) a = Math.max(0, a - 1); el.setRangeText('', a, z, 'end') } else el.setRangeText(v, a, z, 'end')
-    el.focus()
-    type(el.value)
-  }
+  const press = (v: string) => { const el = input.current!; if (pressKey(el, v)) type(el.value) }
   const finishWith = (d: Draft, f: Feedback) => {
     setFb(f)
     if (!done.current && f.kind === 'correct') { done.current = true; onDone(qualityOf(d)); setAuto(true) }
@@ -189,11 +161,7 @@ export function ProblemCard({ problem, variant = 0, draft: saved, onDraft, onDon
               placeholder={q.unit ? `Ответ, ${q.unit}` : 'Ответ'} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={120} />
           </div>
         )}
-        <div className="keys" role="group" aria-label="Математическая клавиатура">
-          {KEYS.map((b) => (
-            <button key={b.v} data-v={b.v} type="button" className={`key ${b.c}`} aria-label={b.name} onPointerDown={(e) => e.preventDefault()} onClick={() => press(b.v)}>{b.k}</button>
-          ))}
-        </div>
+        <Keys press={press} />
         <button ref={goBtn} className="btn btn--primary btn--wide" type="submit" disabled={!finished && !readable}>{finished ? nextLabel : 'Проверить'}</button>
       </form>
       </div>

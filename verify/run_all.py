@@ -46,6 +46,7 @@ def run(m):
     sys.stdout.reconfigure(encoding="utf-8")
     t0, failed, count, problems, notes = time.time(), [], 0, {}, {}
     importlib.import_module(m["id"])
+    importlib.import_module("b" + m["id"][1:])  # банк Interview Mode
     for p in m["problems"]:
         ok, methods = bool(CHECKS.get(p["id"])), []
         if not ok:

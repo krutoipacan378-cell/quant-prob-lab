@@ -26,20 +26,27 @@ export const MODULES: ModuleMeta[] = [
 
 const notes = import.meta.glob<{ default: Notes }>('./*/notes.yaml')
 const problems = import.meta.glob<{ default: Problem[] }>('./*/problems.yaml')
+const banks = import.meta.glob<{ default: Problem[] }>('./*/bank.yaml')
 
 export const isReady = (id: string) => `./${id}/problems.yaml` in problems
 export const READY = MODULES.filter((m) => isReady(m.id))
 
 // ---------- лёгкий индекс всех задач ----------
-export type ProblemIndex = { id: string; topic: string; title: string; boss?: boolean; range?: unknown; params?: Params }
+export type ProblemIndex = { id: string; topic: string; level: number; title: string; boss?: boolean; range?: unknown; params?: Params }
 export type TopicIndex = { topic: string; title: string; en: string }
 const pIdx = import.meta.glob<ProblemIndex[]>('./*/problems.yaml', { query: '?index', import: 'default', eager: true })
+const bIdx = import.meta.glob<ProblemIndex[]>('./*/bank.yaml', { query: '?index', import: 'default', eager: true })
 const tIdx = import.meta.glob<TopicIndex[]>('./*/notes.yaml', { query: '?index', import: 'default', eager: true })
-const titled = Object.fromEntries(READY.map((m) =>
-  [m.id, pIdx[`./${m.id}/problems.yaml`].map((p) => ({ ...p, title: fill(p.title, p.params ?? {}) }))]))
-export const problemsOf = (id: string): ProblemIndex[] => titled[id] ?? []
+const titled = (src: Record<string, ProblemIndex[]>, file: string) => Object.fromEntries(READY.map((m) =>
+  [m.id, (src[`./${m.id}/${file}`] ?? []).map((p) => ({ ...p, title: fill(p.title, p.params ?? {}) }))]))
+const practice = titled(pIdx, 'problems.yaml'), interview = titled(bIdx, 'bank.yaml')
+export const problemsOf = (id: string): ProblemIndex[] => practice[id] ?? []
+/** Задачи Interview Mode: в практику и в проценты освоения не входят. */
+export const bankOf = (id: string): ProblemIndex[] => interview[id] ?? []
 export const topicsOf = (id: string): TopicIndex[] => tIdx[`./${id}/notes.yaml`] ?? []
 export const moduleOf = (problemId: string) => MODULES.find((m) => problemId.startsWith(`${m.id}-`))!
+/** Задача практики или банка интервью. */
+export const findProblem = (id: string): ProblemIndex | undefined => { const m = moduleOf(id); return m && [...problemsOf(m.id), ...bankOf(m.id)].find((q) => q.id === id) }
 
 const cache = new Map<string, Promise<ModuleContent>>()
 export function loadModule(id: string): Promise<ModuleContent> {
@@ -51,4 +58,19 @@ export function loadModule(id: string): Promise<ModuleContent> {
     cache.set(id, p)
   }
   return p
+}
+
+/** Полные тексты задач банка для этих модулей. */
+const bankCache = new Map<string, Promise<Problem[]>>()
+export async function loadBanks(ids: string[]): Promise<Map<string, Problem>> {
+  const all = await Promise.all([...new Set(ids)].map((id) => {
+    let p = bankCache.get(id)
+    if (!p) {
+      p = banks[`./${id}/bank.yaml`]().then((b) => b.default)
+      p.catch(() => bankCache.delete(id))
+      bankCache.set(id, p)
+    }
+    return p
+  }))
+  return new Map(all.flat().map((q) => [q.id, q]))
 }

@@ -8,6 +8,7 @@ const ICONS = {
   review: '<path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v4.500h4.500"/>',
   progress: '<path d="M4 4v16h16M8 15l3.500-4 3 2.500L20 7"/>',
   drill: '<path d="M4 8h7M7.500 4.500v7M14 8h6M5 15l5 5M10 15l-5 5M14 16h6M14 19.500h6"/>',
+  interview: '<path d="M4 4.500h16v11.500h-8.500L7 20v-4H4zM8 8.500h8M8 12h5"/>',
   theme: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   ok: '<path d="M4.500 12.500l5 5 10-11"/>',

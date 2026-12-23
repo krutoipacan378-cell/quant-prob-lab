@@ -116,7 +116,7 @@ async function main() {
   assert.deepEqual(await state(fresh), saved); step('импорт прогресса')
 
   // все экраны: телефон и ноутбук, обе темы
-  const screens = { today: '#/', modules: '#/modules', review: '#/review', drill: '#/drill', progress: '#/progress', notes: '#/m/0/notes', sim: '#/m/0/sim', problem: '#/m/0/practice/3', boss: '#/m/0/boss', summary: '#/m/0/summary' }
+  const screens = { today: '#/', modules: '#/modules', review: '#/review', drill: '#/drill', interview: '#/interview', progress: '#/progress', notes: '#/m/0/notes', sim: '#/m/0/sim', problem: '#/m/0/practice/3', boss: '#/m/0/boss', summary: '#/m/0/summary' }
   await Promise.all([[375, 812, true], [1280, 900, false]].flatMap((v) => ['dark', 'light'].map((t) => [...v, t])).map(async ([w, h, touch, theme]) => {
     const pg = await open(w, h, touch)
     await pg.evaluate((k, s) => localStorage.setItem(k, s), KEY, JSON.stringify({ ...saved, settings: { theme } }))
@@ -232,6 +232,9 @@ async function regressions() {
   step('находки ревью закрыты')
 }
 
+/** Перевести часы так, чтобы на таймере осталось столько секунд: под нагрузкой игра могла идти дольше обычного. */
+const leave = (pg, sec) => pg.evaluate((sec) => { const [m, s] = document.querySelector('.timer__n').innerText.split(':'), d = m * 60 + +s - sec, now = Date.now; Date.now = () => now() + d * 1000 }, sec)
+
 async function drill() {
   const jump = (pg, s) => pg.evaluate((s) => { const now = Date.now; Date.now = () => now() + s * 1000 }, s)
   const solve = (s) => String(eval(s.replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/(\S+)% от (\S+)/, '$1*$2/100')))
@@ -250,7 +253,7 @@ async function drill() {
     await pg.mouse.click(100, 500); await sprint(pg) // клик мимо поля не теряет цифры
     assert.match(await text(pg, '.drill__score'), /^6/)
     assert.deepEqual((await state(pg)).drills ?? [], [])
-    await jump(pg, 111); await wait(250); assert(await pg.$('.timer[data-low]'), 'последние 10 секунд не отмечены')
+    await leave(pg, 9); assert(await pg.waitForSelector('.timer[data-low]', { timeout: 3000 }).catch(() => null), 'последние 10 секунд не отмечены')
     await jump(pg, 10); await wait(400)
     assert.equal(await text(pg, '.result__value'), '6')
     const [d] = (await state(pg)).drills
@@ -317,9 +320,96 @@ async function drill() {
   step('счёт на телефоне 320 и 375')
 }
 
+async function interview() {
+  const jump = (pg, s) => pg.evaluate((s) => { const now = Date.now; Date.now = () => now() + s * 1000 }, s)
+  const bank = new Map(modules.flatMap((m) => m.bank).map((q) => [q.id, q]))
+  const exact = (x) => approx(instantiate(bank.get(x.id), x.v).value.x, 12)
+  const live = async (pg) => (await state(pg)).interview
+  const seed = async (pg, s, hash) => { await pg.evaluate((k, s, h) => { localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) ?? '{"version":1,"solved":{},"srs":{},"drafts":{},"notes":{},"days":{},"settings":{"theme":"dark"}}'), ...s })); history.replaceState(null, '', h) }, KEY, s, hash); await pg.reload({ waitUntil: 'networkidle0' }); await loaded(pg) }
+  const laptop = async () => {
+    const pg = await open(1280, 900)
+    await go(pg, '#/interview/go'); assert.match(pg.url(), /#\/interview$/, 'интервью без настройки')
+    assert(await pg.$eval('.drill__start button', (b) => b.disabled), 'можно начать без модулей')
+    await click(pg, 'Отметить все'); await click(pg, 'Начать интервью')
+    await pg.waitForSelector('.problem__count')
+    let l = await live(pg); assert.equal(l.items.length, 5)
+    assert.equal(await pg.evaluate(() => /Подсказка|Покажи решение/.test(document.body.innerText)), false, 'на интервью есть подсказки')
+    // верно, неверно, пропуск, потом возврат к третьей
+    await answer(pg, exact(l.items[0])); assert.equal(await pg.$('.feedback'), null, 'вердикт до конца интервью')
+    await answer(pg, '98765.4321'); await answer(pg, ' ')
+    assert.match(await text(pg, '.problem__count'), /^4 из 5/)
+    await click(pg, 'Предыдущая'); await answer(pg, exact(l.items[2]))
+    // перезагрузка: ответы и часы на месте, открыта первая задача без ответа
+    await pg.reload({ waitUntil: 'networkidle0' }); await pg.waitForSelector('.problem__count')
+    assert.match(await text(pg, '.problem__count'), /^4 из 5/)
+    const again = await live(pg); assert.equal(again.until, l.until); assert.equal(again.items[1].input, '98765.4321'); assert(again.items[0].ms > 0)
+    await click(pg, 'Список задач'); assert.match(await text(pg), /Без ответа: 2/)
+    await pg.click('.problem__top a'); await wait(200); assert.match(await text(pg), /Ответов 3 из 5/)
+    await go(pg, '#/'); assert.match(await text(pg), /Интервью идёт[\s\S]*Осталось/); assert(await pg.$('.nav__live'), 'в навигации не видно, что интервью идёт')
+    await click(pg, 'Вернуться'); await click(pg, 'Список задач'); await click(pg, 'Закончить интервью')
+    assert(await live(pg), 'интервью закончилось с первого нажатия'); await click(pg, 'Точно закончить? Без ответа: 2')
+    await pg.waitForSelector('.result__value'); assert.match(pg.url(), /interview\/r\/0$/)
+    assert.equal(await text(pg, '.result__value'), '2')
+    let s = await state(pg)
+    assert.equal(s.interview, null); assert.deepEqual(s.interviews[0].items.map((x) => x.r), ['right', 'wrong', 'right', 'empty', 'empty'])
+    assert.deepEqual(Object.keys(s.srs).sort(), l.items.filter((_, i) => [1, 3, 4].includes(i)).map((x) => x.id).sort())
+    assert.deepEqual(s.solved, {}); step('интервью: ход, перезагрузка, итог')
+
+    // задача из интервью приходит в повторение с другими числами
+    const id = Object.keys(s.srs).sort()[0]
+    await seed(pg, { srs: { [id]: { ...s.srs[id], due: '2020-01-01' } } }, '#/review/go'); await pg.waitForSelector('.answer__input')
+    await answer(pg, exact({ id, v: 1 })); assert.match(await text(pg, '.feedback'), /Верно/, `${id}: верный ответ не принят в повторении`)
+
+    // время вышло само; без ответов не записывается
+    await go(pg, '#/interview'); await click(pg, '10 задач, 45 мин'); await click(pg, 'Отметить все'); await click(pg, 'Начать интервью'); await pg.waitForSelector('.problem__count')
+    l = await live(pg); assert.equal(l.items.length, 10); await pg.type('.answer__input', exact(l.items[0]))
+    await leave(pg, 50); assert(await pg.waitForSelector('.timer[data-low]', { timeout: 3000 }).catch(() => null), 'последняя минута не отмечена')
+    await jump(pg, 60); await pg.waitForSelector('.result__value'); assert.match(await text(pg), /Время вышло/); assert.equal(await text(pg, '.result__value'), '1')
+    await go(pg, '#/interview'); await pg.reload({ waitUntil: 'networkidle0' }); await click(pg, 'Начать интервью'); await click(pg, 'Список задач'); await click(pg, 'Закончить интервью'); await click(pg, 'Точно закончить? Без ответа: 5'); await wait(300)
+    assert.match(await text(pg), /интервью не записано/); s = await state(pg); assert.equal(s.interviews.length, 2); assert.equal(s.interview, null)
+    step('интервью: время вышло, повторение, пустое не пишется')
+  }
+  // весь банк на телефоне: условие вместе с клавиатурой, разбор каждой задачи с обоими наборами чисел
+  const phone = async (w, h, v) => {
+    const pg = await open(w, h, true), items = [...bank.keys()].map((id) => ({ id, v, input: '3/7', ms: 65000 }))
+    await seed(pg, { interviews: [{ at: '2026-12-20', sec: 1200, used: 900, items: items.map((x) => ({ ...x, r: 'wrong' })) }] }, '#/interview'); await noSideScroll(pg, `интервью ${w}`)
+    await go(pg, '#/interview/r/0'); await pg.waitForSelector('.ask')
+    await pg.$$eval('.ask', (d) => d.forEach((x) => { x.open = true })); await wait(300)
+    assert.equal(await pg.$$eval('.ask', (d) => d.length), bank.size); assert.equal(await pg.$$eval('.katex-error', (e) => e.length), 0)
+    await noSideScroll(pg, `разбор ${w}`)
+    const wide = await pg.$$eval('.ask', (d) => d.flatMap((x, i) => [...x.querySelectorAll('.katex-display')].some((e) => e.scrollWidth > e.clientWidth + 1) ? [i] : []))
+    if (wide.length) console.log(`  шире экрана ${w}: разбор`, wide.map((i) => items[i].id).join(' '))
+    const cut = await pg.$$eval('.ask p > .katex, .ask p .katex', (d) => d.filter((e) => !e.closest('.katex-display') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.innerText.slice(0, 30)))
+    assert.deepEqual(cut, [], `формула в строке обрезана на ${w}`)
+    await seed(pg, { interview: { until: Date.now() + 1e6, sec: 1200, items: items.map((x) => ({ ...x, input: '' })) } }, '#/interview/go'); await pg.waitForSelector('.problem__count')
+    for (let i = 0; i < items.length; i++) {
+      const bad = await pg.evaluate(() => { const s = document.querySelector('.problem__scroll'), b = document.querySelector('.problem__dock button[type=submit]').getBoundingClientRect(); return document.documentElement.scrollWidth > innerWidth || s.scrollWidth > s.clientWidth + 1 || (innerHeight > 740 && b.bottom > innerHeight + 1) })
+      assert(!bad, `${items[i].id} ${w}: условие или кнопка не помещаются`)
+      await pg.click('.problem__dock button[type=submit]'); await wait(20)
+    }
+    await noSideScroll(pg, `список задач ${w}`)
+  }
+  // телефон на боку и планшет: в практике и на интервью цифры, ответ и кнопка на одном экране
+  const wide = async (w, h) => {
+    const pg = await open(w, h, true), items = ['m00-b03', 'm04-b05'].map((id) => ({ id, v: 0, input: '', ms: 0 }))
+    await seed(pg, { interview: { until: Date.now() + 1e6, sec: 1200, items } }, '#/interview/go')
+    for (const hash of ['#/interview/go', '#/m/0/practice/8']) {
+      await go(pg, hash); await pg.waitForSelector('.answer__input')
+      if (!(await pg.$eval('.key[data-v="7"]', (e) => e.offsetHeight))) await pg.tap('.answer__input')
+      await pg.tap('.key[data-v="7"]'); assert.equal(await pg.$eval('.answer__input', (e) => e.value), '7')
+      assert(await pg.$$eval('.key, .answer, .problem__dock .btn', (b) => b.every((x) => { const r = x.getBoundingClientRect(); return r.height >= 40 && r.bottom <= innerHeight + 1 && r.top >= 0 && r.right <= innerWidth + 1 })), `${hash}: кнопки не видны на ${w}×${h}`)
+      await noSideScroll(pg, `${hash} ${w}×${h}`)
+      await pg.screenshot({ path: `${shots}app-wide-${hash.includes('m/0') ? 'practice' : 'interview'}-${w}.png` })
+    }
+    await click(pg, 'Покажи решение'); await noSideScroll(pg, `решение ${w}×${h}`); await pg.screenshot({ path: `${shots}app-wide-solution-${w}.png` })
+  }
+  await Promise.all([laptop(), phone(320, 640, 0), phone(375, 812, 1), wide(667, 375), wide(844, 390), wide(932, 430), wide(1024, 768)])
+  step('банк интервью на 320 и 375')
+}
+
 // независимые части идут одновременно
 try {
-  await Promise.all([main(), sims(), phones(), regressions(), drill()])
+  await Promise.all([main(), sims(), phones(), regressions(), drill(), interview()])
   assert.deepEqual(errors, []); step('консоль без ошибок')
 } finally { await browser.close(); await server?.close() }
 process.exit(0)

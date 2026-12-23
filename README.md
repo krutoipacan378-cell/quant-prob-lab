@@ -21,9 +21,10 @@
 
 1. `src/content/mNN/notes.yaml` — конспект. У каждой формулы есть пример и `check`: выражение на Python, которое его подтверждает.
 2. `src/content/mNN/problems.yaml` — 5–8 задач и босс. `{{n}}` подставляет число, `{{=n+1}}` считает точно, `{{~n/7}}` приближённо. `{{n|раз|раза|раз}}` ставит слово в нужную форму. `variants` — другие числа для повторения.
-3. `src/sims/mNN.compute.ts` и `mNN.view.tsx` — симуляция.
-4. `verify/mNN.py` — независимое решение каждой задачи.
-5. `npm run verify`, затем `npm run build`.
+3. `src/content/mNN/bank.yaml` — хотя бы 10 задач для интервью в том же формате, id `mNN-bXX`. В практику и освоение они не входят. Проверка в `verify/bNN.py`.
+4. `src/sims/mNN.compute.ts` и `mNN.view.tsx` — симуляция.
+5. `verify/mNN.py` — независимое решение каждой задачи.
+6. `npm run verify`, затем `npm run build`.
 
 Модуль появится на сайте сам.
 

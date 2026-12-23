@@ -18,7 +18,7 @@ export default defineConfig({
         // ?index: лёгкий список для карты модулей, без текстов задач и конспекта
         if (query?.includes('index')) {
           data = Array.isArray(data)
-            ? data.map((p: Any) => pick(p, ['id', 'topic', 'boss', 'range', 'title', 'params']))
+            ? data.map((p: Any) => pick(p, ['id', 'topic', 'level', 'boss', 'range', 'title', 'params']))
             : data.sections.map((s: Any) => pick(s, ['topic', 'title', 'en']))
         }
         return { code: `export default ${JSON.stringify(data)}`, map: null }

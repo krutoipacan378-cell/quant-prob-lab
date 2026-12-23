@@ -8,9 +8,9 @@ import { Field } from '../ui/Field.tsx'
 import { DRILL } from '../ui/fields.ts'
 import { Icon, plural, Seg, useWide } from '../ui/kit.tsx'
 import { Inline } from '../ui/Rich.tsx'
+import { Timer } from '../ui/Timer.tsx'
 
 const touch = () => matchMedia('(pointer: coarse)').matches
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 const minutes = (s: number) => plural(s / 60, 'минуту', 'минуты', 'минут')
 const examples = (n: number) => plural(n, 'пример', 'примера', 'примеров')
 const signed = (n: number) => (n < 0 ? `−${-n}` : String(n))
@@ -119,18 +119,6 @@ function Round({ setup, again }: { setup: Setup; again: () => void }) {
     setLog(all)
   }
   return log ? <Result setup={setup} log={log} before={before} again={again} /> : <Game setup={setup} end={end} />
-}
-
-function Timer({ until, total, onEnd }: { until: number; total: number; onEnd: () => void }) {
-  const left = () => Math.max(0, until - Date.now()), [ms, setMs] = useState(left)
-  const end = useRef(onEnd)
-  useEffect(() => { end.current = onEnd })
-  useEffect(() => {
-    const t = setInterval(() => { const x = left(); setMs(x); if (x === 0) { clearInterval(t); end.current() } }, 100)
-    return () => clearInterval(t)
-  }, [until])
-  const s = Math.ceil(ms / 1000)
-  return <><span className="sr-only" role="status">{s <= 10 ? 'Осталось 10 секунд' : ''}</span><span className="timer" role="timer" data-low={s <= 10 ? '' : undefined}><span className="timer__n">{clock(s)}</span><span className="timer__bar"><i style={{ ['--v' as string]: `${(ms / 1000 / total) * 100}%` }} /></span></span></>
 }
 
 function Game({ setup, end }: { setup: Setup; end: (log: Done[]) => void }) {

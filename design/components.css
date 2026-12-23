@@ -48,7 +48,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 .nav {
   position: fixed; inset: auto 0 0; z-index: 10;
-  display: grid; grid-auto-flow: column; grid-auto-columns: auto; /* пять пунктов на 320: ширина по слову */
+  display: grid; grid-auto-flow: column; grid-auto-columns: auto; /* шесть пунктов на 320: ширина по слову */
   height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
   background: var(--bg); border-top: 1px solid var(--line);
 }
@@ -61,7 +61,9 @@ a:hover { text-decoration-thickness: 2px; }
 .nav__link[aria-current]::before { content: ""; position: absolute; top: -1px; left: 22%; right: 22%; height: 4px; background: var(--text); }
 .nav__link[aria-current] .icon { stroke-width: 2.4; }
 .nav__link:focus-visible { outline-offset: -4px; }
+@media (max-width: 359px) { .nav__link { font-size: 0.75rem; letter-spacing: -0.02em; } }
 .nav__count { position: absolute; top: 6px; left: calc(50% + 8px); min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 11px; line-height: 18px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.nav__live { min-width: 10px; width: 10px; height: 10px; padding: 0; background: var(--chart-exp); }
 .app--focus .nav { display: none; }
 
 @media (min-width: 900px) {
@@ -83,6 +85,8 @@ a:hover { text-decoration-thickness: 2px; }
   .nav__foot { display: flex; align-items: center; margin-left: auto; }
   .app--stage .nav { position: relative; z-index: 2; color: #f2f4f9; --text: #f2f4f9; --text-3: #c3cad8; --raised: #20263a; --focus: #8ab4ff; --accent: #f2f4f9; --on-accent: #10131a; }
 }
+
+@media (min-width: 900px) { .nav__link .nav__live { align-self: center; min-width: 8px; width: 8px; height: 8px; padding: 0; } }
 
 /* ---------- Кнопки ---------- */
 .btn {
@@ -246,7 +250,7 @@ a.wall__item:hover .field { scale: 1.05; }
 .fx__example p + * { margin-top: var(--sp-2); }
 .fx .katex { padding-block: 2px; }
 /* Формула шире экрана: край тает, подсказывая прокрутку. Атрибут ставит JS. */
-.fx [data-overflow="true"], .problem .katex-display[data-overflow="true"] { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+.fx [data-overflow="true"], .problem .katex-display[data-overflow="true"], .ask .katex-display[data-overflow="true"] { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
 .katex-display { margin: 0 !important; text-align: left !important; }
 .katex-display > .katex { text-align: left !important; white-space: nowrap; }
 .katex { font-size: 1.12em; line-height: 1.2; }
@@ -346,7 +350,7 @@ p .katex .katex-base:has(.mfrac) { padding-block: 4px; }
 .key__frac::before { content: ""; order: 1; width: 18px; height: 1.8px; background: currentColor; }
 .key__frac i:last-child { order: 2; }
 .problem[data-keys="closed"] .keys { display: none; }
-@media (min-width: 900px) {
+@media (min-width: 900px) and (pointer: fine) {
   /* На ноутбуке печатают руками: остаются только знаки, которых нет на клавиатуре */
   .problem .keys { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
   .problem .key { min-width: 52px; min-height: var(--tap); padding: 0 var(--sp-3); }
@@ -358,6 +362,36 @@ p .katex .katex-base:has(.mfrac) { padding-block: 4px; }
 @media (min-width: 900px) and (pointer: fine) { .keys--num { display: none; } }
 /* после касания подсветка не должна оставаться на кнопке следующего вопроса */
 @media (hover: none) { .keys--num .key:not(.key--op):hover:not(:active), .choices .btn:hover:not(:active) { background: var(--raised); } }
+
+/* Планшет на боку: экранные клавиши занимают место, условие плотнее */
+@media (min-width: 900px) and (max-height: 860px) and (pointer: coarse) {
+  .problem__work { gap: var(--sp-2); padding-bottom: var(--sp-3); }
+  .problem__sheet { padding: var(--sp-2) 0; }
+  .problem__text { font-size: 1.3125rem; }
+  .problem__dock { gap: var(--sp-2); }
+  .answer__input, .answer__preview { height: auto; min-height: 60px; }
+}
+/* Телефон на боку: слева условие, справа ответ и клавиши */
+@media (max-height: 520px) and (min-width: 540px) and (pointer: coarse) {
+  .problem { display: block; }
+  .problem__art { display: none; }
+  .problem .problem__work { height: 100dvh; min-height: 0; max-width: none; margin: 0; padding: var(--sp-2) var(--sp-3); display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-1) var(--sp-4); }
+  .problem__dock { display: contents; }
+  .problem__top { grid-area: 1 / 1; min-height: var(--tap); padding: 0; margin: 0; }
+  .problem__scroll { grid-area: 2 / 1; display: flex; overflow-y: auto; padding: 0; }
+  .problem__sheet { padding: var(--sp-2) 0; }
+  .problem__text { font-size: 1.125rem; }
+  .problem__help { grid-area: 3 / 1; margin: 0 calc(var(--sp-2) * -1); justify-content: space-between; }
+  .problem__dock > .btn--primary { grid-area: 4 / 1; }
+  .answer { grid-area: 1 / 2; display: block; align-self: start; }
+  .answer__preview { min-height: 44px; padding-inline: var(--sp-4); }
+  .answer__input { height: var(--tap); padding-left: var(--sp-4); border: 0; border-top: 1px solid var(--line); }
+  .problem .keys { grid-area: 2 / 2 / 5 / 3; align-content: end; }
+  .problem .key { min-height: 44px; }
+  .problem--live[data-keys="closed"] .keys { display: grid; }
+  /* решение открыто, отвечать больше не нужно: текст во всю ширину */
+  .problem__work:not(:has(.answer)) :is(.problem__top, .problem__scroll, .btn--primary) { grid-column: 1 / -1; }
+}
 
 /* ---------- Обратная связь ---------- */
 .feedback { --c: var(--text); --bgc: var(--raised); display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); padding: var(--sp-4); border-radius: var(--r-field); background: var(--bgc); color: var(--text); animation: open var(--t-base) var(--ease) both; }
@@ -509,6 +543,49 @@ kbd { font: var(--fw-medium) var(--fs-sm) / 1 var(--font-ui); color: var(--text-
 .table td { padding: var(--sp-3) 0; border-top: 1px solid var(--line); }
 .table tr:first-child td { border-top: 0; }
 .table .n { padding-left: var(--sp-3); text-align: right; white-space: nowrap; }
+
+/* ---------- Интервью ---------- */
+.interview__going { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); }
+.interview__mods { display: flex; align-items: center; justify-content: space-between; }
+.interview__mods .btn { margin-right: calc(var(--sp-4) * -1); }
+.interview__mods h2 { margin: 0; }
+.interview__score { min-width: 4.6em; white-space: nowrap; color: var(--text-2); }
+.interview__score b { font: var(--fw-bold) 1.75rem / 1 var(--font-display); color: var(--text); }
+.interview__by { margin-top: var(--sp-6); }
+.interview__check { max-width: calc(680px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter) var(--sp-6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+.interview__check .problem__top { padding: 0; margin-left: -12px; }
+.interview__check .drill__head { margin-bottom: 0; }
+.asked li + li { border-top: 1px solid var(--line); }
+.asked button { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); width: 100%; min-height: 56px; padding: var(--sp-2) 0; border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
+.asked button:hover .num, .asked button:hover .asked__text { text-decoration: underline; }
+.asked .num { flex: none; min-width: 1.2em; font-weight: 600; }
+.asked__text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; font: var(--fw-regular) 1.0625rem / 1.6 var(--font-read); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+.asked .muted { flex: none; }
+.interview__check .btn--wide { margin-top: var(--sp-2); }
+@media (min-width: 900px) { .problem--live .problem__art .field { opacity: 0.6; } }
+.asked__given { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 899px) { .done-art.interview__art { height: 180px; } }
+/* Разбор: строка раскрывается в условие, ответы и решение */
+.ask { border-top: 1px solid var(--line); }
+.h2 + .ask { border-top: 0; }
+.ask summary { display: flex; align-items: center; gap: var(--sp-3); min-height: 64px; padding: var(--sp-3) 0; cursor: pointer; list-style: none; }
+.ask summary::-webkit-details-marker { display: none; }
+.ask summary:hover .row__title { text-decoration: underline; }
+.ask__mark { flex: none; color: var(--text-2); }
+.ask__mark .icon { display: block; width: 24px; height: 24px; stroke-width: 2.6; }
+.ask__mark[data-r="right"] { color: var(--correct); }
+.ask__mark[data-r="wrong"] { color: var(--wrong); }
+.ask__mark[data-r="coarse"] { color: var(--warn); }
+.ask__meta { display: block; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.ask summary > .icon { flex: none; color: var(--text-2); transition: rotate var(--t-fast); }
+.ask[open] summary > .icon { rotate: 90deg; }
+.ask__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-1) 0 var(--sp-6); font: var(--fw-regular) 1.125rem / 1.5 var(--font-read); }
+.ask__body .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 2px; }
+.ask__body p:has(.katex) { line-height: 1.75; }
+.ask__body h3 { font: 600 var(--fs-md) / 1.3 var(--font-ui); }
+.ask__pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--sp-3) var(--sp-5); padding: var(--sp-4); border-radius: var(--r-field); background: var(--surface); }
+.ask__pair dt { font: var(--fw-regular) var(--fs-sm) / 1.3 var(--font-ui); color: var(--text-2); }
+.ask__pair dd { margin-top: var(--sp-1); min-width: 0; overflow-x: auto; overflow-y: hidden; }
 
 /* ---------- Сводка ---------- */
 .summary { display: grid; gap: var(--sp-5); }

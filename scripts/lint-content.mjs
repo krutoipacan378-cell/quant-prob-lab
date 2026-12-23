@@ -34,12 +34,14 @@ for (const m of loadModules()) {
     if (!b.check) err(id, 'у примера нет проверки')
   }))
   const ids = new Set()
-  const main = m.problems.filter((p) => !p.id.includes('-b') || p.boss)
+  const main = m.problems
+  if (m.bank.length < 10) err(m.id, `в банке интервью задач ${m.bank.length}, нужно хотя бы 10`)
   const practice = main.filter((p) => !p.boss)
   if (practice.length < 5 || practice.length > 8) err(m.id, `задач в практике ${practice.length}, нужно 5–8`)
   if (main.filter((p) => p.boss).length !== 1) err(m.id, 'нужен ровно один босс')
   if (!practice.at(-1)?.trick) err(m.id, 'последняя задача должна быть с подвохом')
-  for (const p of m.problems) {
+  for (const p of [...m.problems, ...m.bank]) {
+    if (/-b\d/.test(p.id) !== m.bank.includes(p)) err(p.id, 'id банка интервью начинается с b, id практики с p')
     total++
     if (ids.has(p.id)) err(p.id, 'повтор id'); ids.add(p.id)
     if (!p.id.startsWith(m.id + '-')) err(p.id, 'чужой модуль')
