@@ -1,0 +1,1 @@
+const e={hats:({n:e},t)=>{let n=Array(e+1).fill(0),r=Array.from({length:e},(e,t)=>t),i=0;return{step(a){for(let o=0;o<a;o++){for(let n=e-1;n>0;n--){let e=Math.floor(t()*(n+1));[r[n],r[e]]=[r[e],r[n]]}let a=0;for(let t=0;t<e;t++)r[t]===t&&a++;n[a]++,i++}},snapshot:()=>({share:n.map(e=>e/i)})}}};export{e as sims};

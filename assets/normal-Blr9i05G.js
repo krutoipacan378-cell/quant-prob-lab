@@ -1,0 +1,1 @@
+function e(e){let t=e=>Math.exp(-e*e/2)*Math.sqrt(2/Math.PI),n=(9-e)/200,r=t(e)+t(9);for(let i=1;i<200;i++)r+=(i%2?4:2)*t(e+i*n);return r*n/3}var t=e=>Math.exp(-e*e/2)/Math.sqrt(2*Math.PI);export{e as n,t};
