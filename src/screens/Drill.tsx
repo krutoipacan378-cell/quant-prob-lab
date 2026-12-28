@@ -4,6 +4,7 @@ import { DEFAULT, hit, keyOf, OPS, setupOf, sprint, TEST, testOrder, testQuestio
 import { bestOf, dayKey, drillsOf, recordDrill, solvedDrills } from '../engine/progress.ts'
 import { getProgress, update, useProgress } from '../engine/store.ts'
 import { go } from '../router.ts'
+import { Attempts, signed } from '../ui/Attempts.tsx'
 import { Field } from '../ui/Field.tsx'
 import { DRILL } from '../ui/fields.ts'
 import { Icon, plural, Seg, useWide } from '../ui/kit.tsx'
@@ -13,7 +14,6 @@ import { Timer } from '../ui/Timer.tsx'
 const touch = () => matchMedia('(pointer: coarse)').matches
 const minutes = (s: number) => plural(s / 60, 'минуту', 'минуты', 'минут')
 const examples = (n: number) => plural(n, 'пример', 'примера', 'примеров')
-const signed = (n: number) => (n < 0 ? `−${-n}` : String(n))
 
 /** Что запускать по #/drill/go. Без настройки, например после перезагрузки, возвращаемся на первый экран. */
 let chosen: Setup | null = null
@@ -86,23 +86,9 @@ function Record({ k }: { k: string }) {
     <div className="result">
       {best === undefined ? <p className="muted">С такими настройками ещё не было ни одной попытки.</p> : <>
         <div className="result__main"><span className="result__value">{signed(best)}</span><span className="muted">{s.mode === 'test' ? points(best) : `за ${minutes(s.sec)}`}</span></div>
-        <Attempts k={k} />
+        <Attempts list={drillsOf(p, k).map((d) => d.s)} />
       </>}
       {(s.mode === 'test' || k === keyOf(DEFAULT)) && <p className="muted">{HINT[s.mode]}</p>}
-    </div>
-  )
-}
-
-const SHOWN = 10
-function Attempts({ k }: { k: string }) {
-  const p = useProgress(), list = drillsOf(p, k), a = list.slice(-SHOWN).map((d) => d.s), top = Math.max(1, ...a), low = Math.min(0, ...a), px = 130 / (top - low)
-  if (a.length < 2) return null
-  return (
-    <div>
-      <div className="attempts" role="img" aria-label={`Последние попытки: ${a.map(signed).join(', ')}`} style={{ ['--up' as string]: `${top * px + 18}px`, height: 130 + (low < 0 ? 36 : 18) }}>
-        {a.map((v, i) => <span key={i} data-neg={v < 0 ? '' : undefined}><b>{signed(v)}</b><i style={{ height: Math.max(2, Math.abs(v) * px) }} data-now={i === a.length - 1 ? '' : undefined} /></span>)}
-      </div>
-      <p className="muted attempts__note">{list.length > SHOWN ? `Последние ${SHOWN} попыток` : `Все попытки: ${list.length}`}, справа самая новая</p>
     </div>
   )
 }
@@ -227,7 +213,7 @@ function Result({ setup, log, before, again }: { setup: Setup; log: Done[]; befo
             {test && <p className="muted drill__about">Верно {right.length}, неверно {wrong.length}, пропущено {skipped}{log.length < TEST.count && `, не хватило времени на ${TEST.count - log.length}`}.</p>}
           </div>
           <div className="chips"><button className="btn btn--primary" type="button" onClick={again}>Ещё раз</button><a className="btn" href="#/drill">Настройки</a></div>
-          <Attempts k={keyOf(setup)} />
+          <Attempts list={drillsOf(getProgress(), keyOf(setup)).map((d) => d.s)} />
         </div>
         <div className="result">
           <div className="stage done-art"><Field n={DRILL.n} solved={0} total={0} runs={numbers(before.ok + right.length)} was={numbers(before.ok)} fresh={right.length > 0} zoom={fit(before.ok + right.length, 0.86)} /></div>

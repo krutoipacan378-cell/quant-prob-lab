@@ -11,13 +11,14 @@ const VARS_SAMPLE = [0.37, 0.61, 0.83, 0.29, 0.53]
 const form = (n: number, [one, few, many]: string[]) =>
   n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many
 
-/** {{n|раз|раза|раз}} — число с нужной формой слова, {{n}} — число, {{=n+1}} — точное значение выражения, {{~n/7}} — приближение. */
+/** {{n|раз|раза|раз}} и {{=n-1|раз|раза|раз}} — число с нужной формой слова, {{n}} — число, {{=n+1}} — точное значение выражения, {{~n/7}} — приближение. */
 export function fill(text: string, env: Params): string {
   return text.replace(/\{\{([=~]?)([^}]+)\}\}/g, (_, mode: string, expr: string) => {
     const [e, ...words] = expr.split('|').map((s) => s.trim())
     if (words.length) {
-      if (words.length !== 3 || !(e in env)) throw new Error(`Неверная форма числа: ${expr}`)
-      return `${env[e]}\u00a0${form(Number(env[e]), words)}`
+      if (words.length !== 3 || mode === '~' || (!mode && !(e in env))) throw new Error(`Неверная форма числа: ${expr}`)
+      const n = mode ? calc(e, env).x : Number(env[e])
+      return `${n}\u00a0${form(n, words)}`
     }
     if (!mode) {
       if (!(e in env)) throw new Error(`Нет параметра ${e}`)

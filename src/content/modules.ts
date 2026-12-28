@@ -60,6 +60,9 @@ export function loadModule(id: string): Promise<ModuleContent> {
   return p
 }
 
+/** Конспекты всех модулей: для страницы формул. */
+export const loadNotes = async () => new Map(await Promise.all(READY.map(async (m) => [m.id, (await notes[`./${m.id}/notes.yaml`]()).default] as const)))
+
 /** Полные тексты задач банка для этих модулей. */
 const bankCache = new Map<string, Promise<Problem[]>>()
 export async function loadBanks(ids: string[]): Promise<Map<string, Problem>> {

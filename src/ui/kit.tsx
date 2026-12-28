@@ -9,6 +9,8 @@ const ICONS = {
   progress: '<path d="M4 4v16h16M8 15l3.500-4 3 2.500L20 7"/>',
   drill: '<path d="M4 8h7M7.500 4.500v7M14 8h6M5 15l5 5M10 15l-5 5M14 16h6M14 19.500h6"/>',
   interview: '<path d="M4 4.500h16v11.500h-8.500L7 20v-4H4zM8 8.500h8M8 12h5"/>',
+  train: '<path d="M4.500 9v6M8 6.500v11M16 6.500v11M19.500 9v6M8 12h8"/>',
+  search: '<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/>',
   theme: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   ok: '<path d="M4.500 12.500l5 5 10-11"/>',

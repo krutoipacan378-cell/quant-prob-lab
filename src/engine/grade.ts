@@ -39,7 +39,10 @@ export function closeness(node: Node, user: Val, exact: Val): 'same' | 'rounded'
   if (shape && shape.sig >= 9 && err <= 1e-8 * Math.abs(exact.x)) return 'rounded' // число с калькулятора
   if (shape) {
     const step = 10 ** -shape.places
-    const fits = err <= step * 0.5 * (1 + 1e-9) || (err < step * (1 - 1e-9) && Math.abs(user.x) < Math.abs(exact.x))
+    const fits = err <= step * 0.5 * (1 + 1e-9) + 1e-13 * Math.abs(exact.x) || (err < step * (1 - 1e-9) && Math.abs(user.x) < Math.abs(exact.x))
+    // 0.65 вместо 0.6501 и 27000 вместо 26967.7: ровно три (или больше) верные цифры, нули на конце можно не писать.
+    // Целый ответ округлять нельзя: там спрашивают точное число.
+    if (user.x !== 0 && Math.abs(exact.x - Math.round(exact.x)) > 1e-9) for (let d = 3; d <= 8; d++) if (Number(exact.x.toPrecision(d)) === user.x) return 'rounded'
     if (!fits || shape.sig === 0) return 'no'
     // точное значение само записывается этими знаками: значит, ответ просто другой
     const scaled = exact.x / step

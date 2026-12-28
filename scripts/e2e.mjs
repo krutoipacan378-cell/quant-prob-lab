@@ -1,7 +1,7 @@
 // Сквозная проверка собранного сайта в Chrome: npm run build && npm run e2e
 // Другой адрес: node scripts/e2e.mjs https://…  Снимки: design/reviews/shots/app-*.png
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -21,9 +21,11 @@ const errors = []
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const KEY = 'quant-prob-lab'
 
-async function open(w, h, touch = false) {
+async function open(w, h, touch = false, offline = false) {
   const ctx = await browser.createBrowserContext()
   const page = await ctx.newPage()
+  // сайт целиком качается в кэш только там, где проверяется работа без сети
+  if (!offline) await page.evaluateOnNewDocument(() => { delete Navigator.prototype.serviceWorker })
   await page.setViewport({ width: w, height: h, deviceScaleFactor: touch ? 2 : 1, hasTouch: touch, isMobile: touch })
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   page.on('pageerror', (e) => errors.push(String(e)))
@@ -116,7 +118,7 @@ async function main() {
   assert.deepEqual(await state(fresh), saved); step('импорт прогресса')
 
   // все экраны: телефон и ноутбук, обе темы
-  const screens = { today: '#/', modules: '#/modules', review: '#/review', drill: '#/drill', interview: '#/interview', progress: '#/progress', notes: '#/m/0/notes', sim: '#/m/0/sim', problem: '#/m/0/practice/3', boss: '#/m/0/boss', summary: '#/m/0/summary' }
+  const screens = { today: '#/', modules: '#/modules', review: '#/review', train: '#/train', formulas: '#/formulas', drill: '#/drill', interview: '#/interview', progress: '#/progress', notes: '#/m/0/notes', sim: '#/m/0/sim', problem: '#/m/0/practice/3', boss: '#/m/0/boss', summary: '#/m/0/summary' }
   await Promise.all([[375, 812, true], [1280, 900, false]].flatMap((v) => ['dark', 'light'].map((t) => [...v, t])).map(async ([w, h, touch, theme]) => {
     const pg = await open(w, h, touch)
     await pg.evaluate((k, s) => localStorage.setItem(k, s), KEY, JSON.stringify({ ...saved, settings: { theme } }))
@@ -407,9 +409,56 @@ async function interview() {
   step('банк интервью на 320 и 375')
 }
 
+async function extras() {
+  const formulas = async (w, h, touch) => {
+    const pg = await open(w, h, touch)
+    await go(pg, '#/modules'); await click(pg, 'Все формулы'); await pg.waitForSelector('.sheetf__f')
+    const n = await pg.$$eval('.sheetf__f', (f) => f.length)
+    assert.equal(n, modules.reduce((a, m) => a + m.notes.sections.flatMap((s) => s.blocks).filter((b) => 'formula' in b).length, 0))
+    assert.equal(await pg.$$eval('.katex-error', (e) => e.length), 0); await noSideScroll(pg, `формулы ${w}`)
+    await pg.type('.search input', 'Байеса'); await wait(400)
+    const few = await pg.$$eval('.sheetf li', (f) => f.length); assert(few > 0 && few < 20, `поиск нашёл ${few}`)
+    await pg.type('.search input', 'ъъъ'); await wait(400); assert.match(await text(pg), /Ничего не нашлось/)
+  }
+  const plan = async () => {
+    const pg = await open(375, 812, true)
+    assert.match(await text(pg, '.plan'), /0 из 2/)
+    await go(pg, '#/m/0/practice/1')
+    for (const i of [0, 1, 2]) { await go(pg, `#/m/0/practice/${i + 1}`); await answer(pg, approx(instantiate(modules[0].problems.filter((p) => !p.boss)[i]).value.x, 12)); await wait(200) }
+    await go(pg, '#/'); assert.match(await text(pg, '.plan'), /1 из 2/); assert(await pg.$('.plan__item[data-done]'))
+    // страница пережила полночь: план и серия нового дня
+    await pg.evaluate(() => { const D = Date; globalThis.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + 864e5])) } }; document.dispatchEvent(new Event('visibilitychange')) })
+    await wait(200); assert.match(await text(pg, '.plan'), /0 из 2/); assert.match(await text(pg, '.streak'), /1 день подряд/)
+  }
+  const offline = async () => {
+    const pg = await open(1280, 900, false, true)
+    await pg.waitForFunction(() => navigator.serviceWorker.ready.then(() => Boolean(navigator.serviceWorker.controller)), { timeout: 60000 })
+    // сеть пропала: страница открывается заново, модуль, который ещё не открывали, на месте
+    const back = async () => { const res = await pg.reload({ waitUntil: 'networkidle0' }); assert(res.fromServiceWorker(), 'страница пришла не из кэша') }
+    const worker = await pg.browserContext().waitForTarget((t) => t.type() === 'service_worker'), net = await worker.createCDPSession()
+    await net.send('Network.enable'); await net.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); await pg.setOfflineMode(true)
+    await back(); await go(pg, '#/m/6/notes'); await pg.waitForSelector('.fx .katex'); await go(pg, '#/m/6/sim'); await click(pg, 'Запустить'); await wait(1500)
+    assert(+(await pg.$$eval('.compare dd', (d) => d[1].innerText)) > 0, 'симуляция без сети не идёт')
+    step('работа без интернета')
+    if (!server) return
+    // новая версия: плашка, обновление по кнопке
+    await net.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); await pg.setOfflineMode(false)
+    const f = fileURLToPath(new URL('../dist/sw.js', import.meta.url)), src = readFileSync(f, 'utf8')
+    try {
+      await go(pg, '#/'); writeFileSync(f, src.replace(/'qpl-\w+'/, "'qpl-test'"))
+      await pg.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update())); await pg.waitForSelector('.toast--act', { timeout: 30000 })
+      await Promise.all([pg.waitForNavigation({ timeout: 15000 }), pg.click('.toast--act button')]); await wait(500)
+      assert.deepEqual(await pg.evaluate(() => caches.keys()), ['qpl-test']); assert.equal(await pg.$('.toast--act'), null)
+    } finally { writeFileSync(f, src) }
+    step('обновление версии')
+  }
+  await Promise.all([formulas(320, 640, true), formulas(1280, 900, false), plan(), offline()])
+  step('формулы и план на день')
+}
+
 // независимые части идут одновременно
 try {
-  await Promise.all([main(), sims(), phones(), regressions(), drill(), interview()])
+  await Promise.all([main(), sims(), phones(), regressions(), drill(), interview(), extras()])
   assert.deepEqual(errors, []); step('консоль без ошибок')
 } finally { await browser.close(); await server?.close() }
 process.exit(0)

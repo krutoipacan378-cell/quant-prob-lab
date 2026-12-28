@@ -8,7 +8,7 @@ export function Modules() {
   const p = useProgress(), now = nextStep(p)?.n
   return (
     <div className="page">
-      <header className="page__head"><h1 className="page__title">Модули</h1></header>
+      <header className="page__head"><h1 className="page__title">Модули</h1><a className="btn btn--small" href="#/formulas">Все формулы</a></header>
       <p className="page__lead">Каждая картинка это живая симуляция модуля. Решаешь задачу, прогонов становится больше, и из шума проступает форма.</p>
       <ol className="wall">
         {MODULES.map((m) => {
